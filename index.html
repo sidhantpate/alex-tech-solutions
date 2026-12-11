@@ -298,6 +298,18 @@
         </div>
     </footer>
 
+    <div id="videoAdOverlay" class="video-ad-overlay" role="dialog" aria-modal="true" aria-label="Advertisement">
+        <div class="video-ad-card">
+            <div class="video-ad-heading">
+                <span class="video-ad-label">Advertisement</span>
+                <button type="button" class="video-ad-close" id="videoAdClose" aria-label="Close advertisement">&times;</button>
+            </div>
+            <video id="videoAd" class="video-ad-player" autoplay muted playsinline controls preload="auto" aria-label="Alex Tech Solutions video advertisement">
+                <source src="alextech_synced_reel%20(1).mp4" type="video/mp4">
+                Your browser does not support HTML video.
+            </video>
+        </div>
+    </div>
     <div id="messageToast" class="toast toast-hidden" aria-live="polite" aria-atomic="true"></div>
     <div id="appDownloadOverlay" class="app-download-overlay app-download-hidden" role="dialog" aria-modal="true" aria-labelledby="appDownloadTitle">
         <div class="app-download-card">
