@@ -1732,6 +1732,105 @@ ul {
 }
 
 /* ============================================
+   VIDEO AD DIALOG
+   ============================================ */
+
+.video-ad-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(5, 10, 25, 0.82);
+    backdrop-filter: blur(8px);
+}
+
+.video-ad-overlay[hidden] {
+    display: none;
+}
+
+body.video-ad-open {
+    overflow: hidden;
+}
+
+.video-ad-card {
+    position: relative;
+    width: min(92vw, 960px);
+    padding: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 20px;
+    background: #080b14;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+
+.video-ad-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.5rem;
+    padding: 0 0.25rem 0.5rem 0.5rem;
+    color: #fff;
+}
+
+.video-ad-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.video-ad-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font: inherit;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--transition), transform var(--transition);
+}
+
+.video-ad-close:hover {
+    background: rgba(255, 255, 255, 0.24);
+    transform: rotate(90deg);
+}
+
+.video-ad-close:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.video-ad-player {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    background: #000;
+    object-fit: contain;
+}
+
+@media (max-width: 640px) {
+    .video-ad-card {
+        width: min(92vw, 420px);
+        padding: 0.6rem;
+    }
+
+    .video-ad-player {
+        aspect-ratio: 9 / 16;
+        max-height: 72dvh;
+    }
+}
+
+/* ============================================
    RESPONSIVE DESIGN
    ============================================ */
 
