@@ -3,6 +3,38 @@ const menuToggle = document.getElementById('menuToggle');
 const nav = document.getElementById('nav');
 const header = document.querySelector('.header');
 
+const videoAdOverlay = document.getElementById('videoAdOverlay');
+const videoAdClose = document.getElementById('videoAdClose');
+const videoAd = document.getElementById('videoAd');
+
+const closeVideoAd = () => {
+  if (!videoAdOverlay) return;
+  videoAdOverlay.hidden = true;
+  document.body.classList.remove('video-ad-open');
+  if (videoAd) {
+    videoAd.pause();
+    videoAd.currentTime = 0;
+  }
+};
+
+if (videoAdOverlay) {
+  document.body.classList.add('video-ad-open');
+  videoAdClose?.focus();
+  videoAdClose?.addEventListener('click', closeVideoAd);
+
+  videoAdOverlay.addEventListener('click', (event) => {
+    if (event.target === videoAdOverlay) closeVideoAd();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !videoAdOverlay.hidden) closeVideoAd();
+  });
+
+  videoAd?.play().catch(() => {
+    // Keep the native controls available if autoplay is blocked by the browser.
+  });
+}
+
 let deferredInstallPrompt;
 const installButtons = document.querySelectorAll('.pwa-install-button');
 const appDownloadOverlay = document.getElementById('appDownloadOverlay');
