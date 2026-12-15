@@ -348,6 +348,14 @@ document.querySelectorAll('a[href="#contact"]').forEach(link => {
 if (contactForm) {
   const submitButton = contactForm.querySelector('button[type="submit"]');
   const originalButtonText = submitButton ? submitButton.textContent : 'Send Message';
+  const formSteps = Array.from(contactForm.querySelectorAll('[data-form-step]'));
+  const stepIndicators = Array.from(contactForm.querySelectorAll('[data-step-indicator]'));
+  const formStepStatus = document.getElementById('formStepStatus');
+  const formReview = document.getElementById('formReview');
+  const backButton = contactForm.querySelector('[data-form-back]');
+  const nextButton = contactForm.querySelector('[data-form-next]');
+  const lastStep = formSteps.length - 1;
+  let currentFormStep = 0;
 
   const setSubmitState = (isSending) => {
     if (!submitButton) return;
@@ -356,8 +364,102 @@ if (contactForm) {
     submitButton.setAttribute('aria-busy', String(isSending));
   };
 
+  const updateFormReview = () => {
+    if (!formReview) return;
+
+    const service = document.getElementById('service');
+    const reviewFields = [
+      ['Full name', document.getElementById('name').value.trim()],
+      ['Email', document.getElementById('email').value.trim()],
+      ['Mobile', document.getElementById('phone').value.trim() || 'Not provided'],
+      ['Service', service.value ? service.options[service.selectedIndex].textContent : 'Not specified'],
+      ['Message', document.getElementById('message').value.trim()]
+    ];
+
+    formReview.replaceChildren();
+    reviewFields.forEach(([label, value]) => {
+      const row = document.createElement('div');
+      row.className = 'form-review-row';
+
+      const term = document.createElement('dt');
+      term.textContent = label;
+      const description = document.createElement('dd');
+      description.textContent = value;
+
+      row.append(term, description);
+      formReview.appendChild(row);
+    });
+  };
+
+  const setFormStep = (step, focusHeading = false) => {
+    currentFormStep = step;
+    formSteps.forEach((formStep, index) => {
+      formStep.hidden = index !== currentFormStep;
+    });
+
+    stepIndicators.forEach((indicator, index) => {
+      indicator.classList.toggle('is-active', index === currentFormStep);
+      indicator.classList.toggle('is-complete', index < currentFormStep);
+      if (index === currentFormStep) {
+        indicator.setAttribute('aria-current', 'step');
+      } else {
+        indicator.removeAttribute('aria-current');
+      }
+    });
+
+    const currentIndicator = stepIndicators[currentFormStep];
+    const stepLabel = currentIndicator?.querySelector('[data-step-label]')?.textContent;
+    if (formStepStatus && stepLabel) {
+      formStepStatus.textContent = `Step ${currentFormStep + 1} of ${formSteps.length}: ${stepLabel}`;
+    }
+
+    if (backButton) backButton.hidden = currentFormStep === 0;
+    if (nextButton) nextButton.hidden = currentFormStep === lastStep;
+    if (submitButton) submitButton.hidden = currentFormStep !== lastStep;
+    if (currentFormStep === lastStep) updateFormReview();
+
+    if (focusHeading) {
+      formSteps[currentFormStep]?.querySelector('[data-step-heading]')?.focus();
+    }
+  };
+
+  const validateCurrentFormStep = () => {
+    const fields = formSteps[currentFormStep].querySelectorAll('input, select, textarea');
+    for (const field of fields) {
+      if (!field.checkValidity()) {
+        field.reportValidity();
+        return false;
+      }
+    }
+    return true;
+  };
+
+  nextButton?.addEventListener('click', () => {
+    if (validateCurrentFormStep()) setFormStep(currentFormStep + 1, true);
+  });
+
+  backButton?.addEventListener('click', () => {
+    setFormStep(currentFormStep - 1, true);
+  });
+
+  setFormStep(0);
+
   contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+
+    if (currentFormStep < lastStep) {
+      if (validateCurrentFormStep()) setFormStep(currentFormStep + 1, true);
+      return;
+    }
+
+    for (const field of contactForm.querySelectorAll('input, select, textarea')) {
+      if (!field.checkValidity()) {
+        const invalidStep = Number(field.closest('[data-form-step]')?.dataset.formStep ?? 0);
+        setFormStep(invalidStep, true);
+        field.reportValidity();
+        return;
+      }
+    }
 
     const name = document.getElementById('name').value.trim();
     const email = document.getElementById('email').value.trim();
@@ -396,6 +498,7 @@ if (contactForm) {
         }
 
         contactForm.reset();
+        setFormStep(0);
       } else {
         const data = await res.json().catch(() => null);
         const errorMsg = data && data.error ? data.error : 'Submission failed. Please try again later.';

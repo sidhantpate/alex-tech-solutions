@@ -234,33 +234,62 @@
                         </div>
                     </div>
                 </div>
-                <form id="contactForm" action="https://formspree.io/f/mbgrdyjl" method="POST" class="contact-form reveal">
-                    <div class="form-group">
-                        <label for="name">Full Name</label>
-                        <input type="text" id="name" name="name" required placeholder="">
+                <form id="contactForm" action="https://formspree.io/f/mbgrdyjl" method="POST" class="contact-form reveal" novalidate>
+                    <ol class="form-step-indicator" aria-label="Contact form steps">
+                        <li class="is-active" data-step-indicator="0" aria-current="step">
+                            <span class="form-step-number">1</span>
+                            <span data-step-label>Your details</span>
+                        </li>
+                        <li data-step-indicator="1">
+                            <span class="form-step-number">2</span>
+                            <span data-step-label>Service needs</span>
+                        </li>
+                        <li data-step-indicator="2">
+                            <span class="form-step-number">3</span>
+                            <span data-step-label>Review</span>
+                        </li>
+                    </ol>
+                    <p class="form-step-status" id="formStepStatus" aria-live="polite">Step 1 of 3: Your details</p>
+                    <fieldset class="form-step" data-form-step="0">
+                        <legend data-step-heading tabindex="-1">Your details</legend>
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" name="name" required placeholder="">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" required placeholder="">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Mobile</label>
+                            <input type="tel" id="phone" name="phone" placeholder="">
+                        </div>
+                    </fieldset>
+                    <fieldset class="form-step" data-form-step="1" hidden>
+                        <legend data-step-heading tabindex="-1">Service needs</legend>
+                        <div class="form-group">
+                            <label for="service">Service Needed</label>
+                            <select id="service" name="service">
+                                <option value="">Select a service</option>
+                                <option value="repair">Laptop Repair</option>
+                                <option value="diagnostics">Diagnostics & Evaluation</option>
+                                <option value="other">Other / General Inquiry</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Message</label>
+                            <textarea id="message" name="message" rows="4" required placeholder="Tell us about your laptop issue or what you're looking for..."></textarea>
+                        </div>
+                    </fieldset>
+                    <section class="form-step form-review-step" data-form-step="2" aria-labelledby="formReviewHeading" hidden>
+                        <h3 id="formReviewHeading" data-step-heading tabindex="-1">Review your request</h3>
+                        <dl class="form-review" id="formReview"></dl>
+                    </section>
+                    <div class="form-navigation">
+                        <button type="button" class="btn btn-outline" data-form-back hidden>Back</button>
+                        <button type="button" class="btn btn-primary" data-form-next>Continue</button>
+                        <button type="submit" class="btn btn-primary" data-form-submit hidden>Send Message</button>
                     </div>
-                    <div class="form-group">
-                        <label for="email">Email</label>
-                        <input type="email" id="email" name="email" required placeholder="">
-                    </div>
-                    <div class="form-group">
-                        <label for="phone">Mobile</label>
-                        <input type="tel" id="phone" name="phone" placeholder="">
-                    </div>
-                    <div class="form-group">
-                        <label for="service">Service Needed</label>
-                        <select id="service" name="service">
-                            <option value="">Select a service</option>
-                            <option value="repair">Laptop Repair</option>
-                            <option value="diagnostics">Diagnostics & Evaluation</option>
-                            <option value="other">Other / General Inquiry</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="message">Message</label>
-                        <textarea id="message" name="message" rows="4" required placeholder="Tell us about your laptop issue or what you're looking for..."></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-full">Send Message</button>
                     <p class="form-note">We'll get back to you within 1 business day.</p>
                 </form>
             </div>

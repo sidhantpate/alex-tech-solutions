@@ -1375,6 +1375,143 @@ html[data-theme="dark"] .theme-icon-moon {
     margin-bottom: 1.75rem;
 }
 
+.form-step-indicator {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.form-step-indicator li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--gray);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.form-step-indicator li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1rem;
+    left: calc(50% + 1.25rem);
+    width: calc(100% - 2.5rem);
+    height: 2px;
+    background: var(--gray-lighter);
+}
+
+.form-step-indicator li.is-complete:not(:last-child)::after {
+    background: var(--primary);
+}
+
+.form-step-number {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border: 2px solid var(--gray-lighter);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--gray);
+    font-weight: 700;
+}
+
+.form-step-indicator li.is-active,
+.form-step-indicator li.is-complete {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.form-step-indicator li.is-active .form-step-number,
+.form-step-indicator li.is-complete .form-step-number {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--white);
+}
+
+.form-step-status {
+    margin-bottom: 1.5rem;
+    color: var(--gray);
+    font-size: 0.85rem;
+    text-align: right;
+}
+
+.form-step {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.form-step[hidden] {
+    display: none;
+}
+
+.form-step legend,
+.form-review-step h3 {
+    margin-bottom: 1.5rem;
+    color: var(--dark);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.form-review {
+    display: grid;
+    gap: 0;
+    margin: 0 0 1.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--gray-lighter);
+    border-radius: var(--radius);
+    background: rgba(0, 102, 255, 0.04);
+}
+
+.form-review-row {
+    display: grid;
+    grid-template-columns: minmax(100px, 0.35fr) minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--gray-lighter);
+}
+
+.form-review-row:last-child {
+    border-bottom: 0;
+}
+
+.form-review-row dt {
+    color: var(--gray);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.form-review-row dd {
+    min-width: 0;
+    color: var(--dark);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.form-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.form-navigation [data-form-next],
+.form-navigation [data-form-submit] {
+    margin-left: auto;
+}
+
+.form-navigation [hidden] {
+    display: none;
+}
+
 .form-group label {
     display: block;
     font-weight: 600;
@@ -2194,6 +2331,11 @@ html[data-theme="dark"] .feature:hover {
 
 html[data-theme="dark"] .contact-form {
     background: linear-gradient(135deg, #1e293b 0%, #1e293b 100%);
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .form-review {
+    background: rgba(15, 23, 42, 0.5);
     border-color: #334155;
 }
 
