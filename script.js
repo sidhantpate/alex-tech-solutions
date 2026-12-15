@@ -2,6 +2,31 @@
 const menuToggle = document.getElementById('menuToggle');
 const nav = document.getElementById('nav');
 const header = document.querySelector('.header');
+const themeToggle = document.getElementById('themeToggle');
+
+if (themeToggle) {
+  const themeStorageKey = 'alex-tech-solutions-theme';
+  const syncThemeToggle = () => {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    const actionLabel = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+    themeToggle.setAttribute('aria-pressed', String(isDark));
+    themeToggle.setAttribute('aria-label', actionLabel);
+    themeToggle.title = actionLabel;
+  };
+
+  syncThemeToggle();
+  themeToggle.addEventListener('click', () => {
+    const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = nextTheme;
+    syncThemeToggle();
+
+    try {
+      localStorage.setItem(themeStorageKey, nextTheme);
+    } catch (error) {
+      console.warn('Unable to save the theme preference:', error);
+    }
+  });
+}
 
 const videoAdOverlay = document.getElementById('videoAdOverlay');
 const videoAdClose = document.getElementById('videoAdClose');
