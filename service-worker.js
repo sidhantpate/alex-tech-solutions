@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alex-tech-solutions-v3';
+const CACHE_NAME = 'alex-tech-solutions-v4';
 const APP_SHELL = [
   './',
   './index.html',
