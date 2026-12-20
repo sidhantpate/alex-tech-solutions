@@ -6,7 +6,7 @@ const allowedOrigins = new Set([
   "https://sidhantpatel.com.np"
 ]);
 
-const fromAddress = "hello@sidhantpatel.com.np";
+const fromAddress = "hello@alextechsolutions.sidhantpatel.com.np";
 const toAddress = "patelalex2728@gmail.com";
 
 const jsonResponse = (body, status, origin) => {
@@ -83,6 +83,7 @@ export default {
     const rawMessage = [
       `From: Alex Tech Solutions <${fromAddress}>`,
       `To: ${toAddress}`,
+      `Reply-To: ${inquiry.email.trim()}`,
       "Subject: New repair inquiry - Alex Tech Solutions",
       "MIME-Version: 1.0",
       "Content-Type: text/plain; charset=UTF-8",
