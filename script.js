@@ -482,7 +482,7 @@ if (contactForm) {
     showToast('Sending your message...');
 
     try {
-      const res = await fetch('https://alextechsolutions.repairing.workers.dev', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
