@@ -42,6 +42,10 @@ const escapeHtml = (value) => value.replace(/[&<>"']/g, (character) => ({
   "'": "&#39;"
 })[character]);
 const cleanSubjectPart = (value) => value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+const hasHoneypotValue = (inquiry) => ["honeypot", "_honeypot", "website", "_gotcha"].some((field) => {
+  const value = inquiry[field];
+  return typeof value === "string" ? value.trim().length > 0 : Boolean(value);
+});
 
 const createEmailBodies = ({ name, email, mobile, serviceNeeds, message, origin, source, timestamp }) => {
   const plainText = [
@@ -99,6 +103,72 @@ const createEmailBodies = ({ name, email, mobile, serviceNeeds, message, origin,
                 <strong style="color:#374151;">Origin:</strong> ${escapeHtml(origin)}<br>
                 <strong style="color:#374151;">Source:</strong> ${escapeHtml(source)}<br>
                 <strong style="color:#374151;">Timestamp (Asia/Kathmandu):</strong> ${escapeHtml(timestamp)}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+  return { plainText, html };
+};
+
+const createConfirmationBodies = ({ name, mobile, serviceNeeds, message, origin, source, timestamp }) => {
+  const displayName = name || "Customer";
+  const displayService = serviceNeeds || "General inquiry";
+  const messageSummary = message.length > 500
+    ? `${message.slice(0, 500).trimEnd()}…`
+    : message;
+  const plainText = [
+    `Hello ${displayName},`,
+    "",
+    "Thank you for contacting Alex Tech Solutions. We received your repair inquiry.",
+    "Our team expects to respond within 1 business day.",
+    "",
+    "Your inquiry",
+    `Name: ${displayName}`,
+    `Service needs: ${displayService}`,
+    `Mobile: ${mobile}`,
+    "",
+    "Review notes summary:",
+    messageSummary.replace(/\r\n|\r|\n/g, "\r\n"),
+    "",
+    "Site and contact information",
+    `Site: ${origin}`,
+    `Source: ${source}`,
+    `Contact: info@alextechsolutions.com | +977 9810286732`,
+    `Submitted: ${timestamp}`
+  ].join("\r\n");
+  const html = `<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:24px;background-color:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#111827;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
+      <tr>
+        <td align="center" style="padding:0;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border-collapse:collapse;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:12px;">
+            <tr>
+              <td style="padding:24px;">
+                <h1 style="margin:0 0 16px;color:#111827;font-size:22px;line-height:1.3;">We received your repair inquiry</h1>
+                <p style="margin:0 0 12px;color:#374151;font-size:15px;line-height:1.6;">Hello ${escapeHtml(displayName)},</p>
+                <p style="margin:0 0 8px;color:#374151;font-size:15px;line-height:1.6;">Thank you for contacting Alex Tech Solutions. We have received your inquiry.</p>
+                <p style="margin:0 0 20px;color:#374151;font-size:15px;line-height:1.6;">Our team expects to respond within 1 business day.</p>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;background-color:#f9fafb;">
+                  <tr><th align="left" style="padding:10px 12px;color:#4b5563;font-size:14px;">Name</th><td style="padding:10px 12px;color:#111827;font-size:14px;overflow-wrap:anywhere;">${escapeHtml(displayName)}</td></tr>
+                  <tr><th align="left" style="padding:10px 12px;border-top:1px solid #e5e7eb;color:#4b5563;font-size:14px;">Service needs</th><td style="padding:10px 12px;border-top:1px solid #e5e7eb;color:#111827;font-size:14px;overflow-wrap:anywhere;">${escapeHtml(displayService)}</td></tr>
+                  <tr><th align="left" style="padding:10px 12px;border-top:1px solid #e5e7eb;color:#4b5563;font-size:14px;">Mobile</th><td style="padding:10px 12px;border-top:1px solid #e5e7eb;color:#111827;font-size:14px;overflow-wrap:anywhere;">${escapeHtml(mobile)}</td></tr>
+                </table>
+                <h2 style="margin:20px 0 8px;color:#111827;font-size:16px;">Review notes summary</h2>
+                <div style="padding:14px;background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;color:#374151;font-size:14px;line-height:1.6;overflow-wrap:anywhere;">${escapeHtml(messageSummary).replace(/\r\n|\r|\n/g, "<br>")}</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 24px;background-color:#f9fafb;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.6;overflow-wrap:anywhere;">
+                <strong style="color:#374151;">Site:</strong> ${escapeHtml(origin)}<br>
+                <strong style="color:#374151;">Source:</strong> ${escapeHtml(source)}<br>
+                <strong style="color:#374151;">Contact:</strong> info@alextechsolutions.com | +977 9810286732<br>
+                <strong style="color:#374151;">Submitted:</strong> ${escapeHtml(timestamp)}
               </td>
             </tr>
           </table>
@@ -205,6 +275,44 @@ export default {
     } catch (error) {
       console.error("Email delivery failed.", error);
       return jsonResponse({ error: "Unable to send your inquiry right now. Please try again later." }, 502, origin);
+    }
+
+    const customerEmail = fields.email.replace(/[\r\n]/g, "").trim();
+    const internalAddresses = new Set([fromAddress, toAddress].map((address) => address.toLowerCase()));
+    if (!hasHoneypotValue(inquiry) && !internalAddresses.has(customerEmail.toLowerCase())) {
+      try {
+        const { plainText: confirmationText, html: confirmationHtml } = createConfirmationBodies({
+          ...fields,
+          origin: emailOrigin,
+          timestamp
+        });
+        const confirmationBoundary = `----alex-tech-solutions-confirmation-${crypto.randomUUID()}`;
+        const confirmationRawMessage = [
+          `From: Alex Tech Solutions <${fromAddress}>`,
+          `To: ${customerEmail}`,
+          `Reply-To: ${fromAddress}`,
+          `Subject: ${cleanSubjectPart("We received your repair inquiry — Alex Tech Solutions")}`,
+          "MIME-Version: 1.0",
+          `Content-Type: multipart/alternative; boundary="${confirmationBoundary}"`,
+          "",
+          `--${confirmationBoundary}`,
+          "Content-Type: text/plain; charset=UTF-8",
+          "Content-Transfer-Encoding: 8bit",
+          "",
+          confirmationText,
+          `--${confirmationBoundary}`,
+          "Content-Type: text/html; charset=UTF-8",
+          "Content-Transfer-Encoding: 8bit",
+          "",
+          confirmationHtml,
+          `--${confirmationBoundary}--`,
+          ""
+        ].join("\r\n");
+
+        await env.EMAIL.send(new EmailMessage(fromAddress, customerEmail, confirmationRawMessage));
+      } catch (error) {
+        console.error("Customer confirmation email delivery failed.", error);
+      }
     }
 
     return jsonResponse({ success: true }, 200, origin);
