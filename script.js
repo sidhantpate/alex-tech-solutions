@@ -362,6 +362,9 @@ if (contactForm) {
     submitButton.disabled = isSending;
     submitButton.textContent = isSending ? 'Sending...' : originalButtonText;
     submitButton.setAttribute('aria-busy', String(isSending));
+    contactForm.querySelectorAll('[data-form-back], [data-form-next]').forEach((button) => {
+      button.disabled = isSending;
+    });
   };
 
   const updateFormReview = () => {
@@ -372,8 +375,8 @@ if (contactForm) {
       ['Full name', document.getElementById('name').value.trim()],
       ['Email', document.getElementById('email').value.trim()],
       ['Mobile', document.getElementById('phone').value.trim() || 'Not provided'],
-      ['Service', service.value ? service.options[service.selectedIndex].textContent : 'Not specified'],
-      ['Message', document.getElementById('message').value.trim()]
+      ['Service needs', service.value ? service.options[service.selectedIndex].textContent : 'Not specified'],
+      ['Review notes', document.getElementById('message').value.trim()]
     ];
 
     formReview.replaceChildren();
@@ -463,50 +466,53 @@ if (contactForm) {
 
     const name = document.getElementById('name').value.trim();
     const email = document.getElementById('email').value.trim();
-    const service = document.getElementById('service').value;
+    const mobile = document.getElementById('phone').value.trim();
+    const serviceSelect = document.getElementById('service');
+    const serviceNeeds = serviceSelect.value
+      ? serviceSelect.options[serviceSelect.selectedIndex].textContent.trim()
+      : '';
     const message = document.getElementById('message').value.trim();
 
-    if (!name || !email || !message) {
+    if (!name || !email || !mobile || !serviceNeeds || !message) {
       showToast('Please fill in all required fields.');
       return;
     }
 
     setSubmitState(true);
-    showToast('Sending your message...', 1800);
-
-    // Send to Formspree
-    const formData = new FormData(contactForm);
+    showToast('Sending your message...');
 
     try {
-      const res = await fetch('https://formspree.io/f/mbgrdyjl', {
+      const res = await fetch('https://sidhantpatel.repairing.workers.dev', {
         method: 'POST',
         headers: {
+          'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        body: formData
+        body: JSON.stringify({
+          name,
+          email,
+          mobile,
+          serviceNeeds,
+          message,
+          source: 'alextechsolutions.sidhantpatel.com.np'
+        })
       });
 
       if (res.ok) {
         showToast(`Thank you, ${name}! Your message has been received.`);
         showOrderConfirm();
-
-        const openMail = confirm('Would you like to open your mail client to reply to this visitor now?');
-        if (openMail) {
-          const subject = encodeURIComponent('Re: your message to Alex Tech Solutions');
-          const body = encodeURIComponent(`Hi ${name},%0D%0A%0D%0A`);
-          window.location.href = `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
-        }
-
         contactForm.reset();
         setFormStep(0);
       } else {
         const data = await res.json().catch(() => null);
-        const errorMsg = data && data.error ? data.error : 'Submission failed. Please try again later.';
-        showToast(errorMsg);
+        const errorMsg = typeof data?.error === 'string' && data.error.trim()
+          ? data.error
+          : `Submission failed (HTTP ${res.status}). Please try again.`;
+        showToast(errorMsg, 4500);
       }
     } catch (err) {
       console.error(err);
-      showToast('Network error: please try again later.');
+      showToast('Network error: your message was not sent. Please check your connection and try again.', 4500);
     } finally {
       setSubmitState(false);
     }

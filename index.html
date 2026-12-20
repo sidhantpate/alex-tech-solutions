@@ -234,7 +234,7 @@
                         </div>
                     </div>
                 </div>
-                <form id="contactForm" action="https://formspree.io/f/mbgrdyjl" method="POST" class="contact-form reveal" novalidate>
+                <form id="contactForm" class="contact-form reveal" novalidate>
                     <ol class="form-step-indicator" aria-label="Contact form steps">
                         <li class="is-active" data-step-indicator="0" aria-current="step">
                             <span class="form-step-number">1</span>
@@ -262,14 +262,14 @@
                         </div>
                         <div class="form-group">
                             <label for="phone">Mobile</label>
-                            <input type="tel" id="phone" name="phone" placeholder="">
+                            <input type="tel" id="phone" name="phone" required placeholder="">
                         </div>
                     </fieldset>
                     <fieldset class="form-step" data-form-step="1" hidden>
                         <legend data-step-heading tabindex="-1">Service needs</legend>
                         <div class="form-group">
                             <label for="service">Service Needed</label>
-                            <select id="service" name="service">
+                            <select id="service" name="service" required>
                                 <option value="">Select a service</option>
                                 <option value="repair">Laptop Repair</option>
                                 <option value="diagnostics">Diagnostics & Evaluation</option>
@@ -277,7 +277,7 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="message">Message</label>
+                            <label for="message">Review notes</label>
                             <textarea id="message" name="message" rows="4" required placeholder="Tell us about your laptop issue or what you're looking for..."></textarea>
                         </div>
                     </fieldset>
@@ -317,7 +317,7 @@
             <div class="footer-contact">
                 <h4>Contact</h4>
                 <p>+977 9810286732</p>
-                <p>info@alextechsolutions.com</p>
+                <p><a href="mailto:info@alextechsolutions.com">info@alextechsolutions.com</a></p>
             </div>
             <div class="footer-profiles">
                 <h4>Business Profile</h4>
