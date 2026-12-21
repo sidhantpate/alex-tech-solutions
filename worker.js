@@ -48,6 +48,11 @@ const hasHoneypotValue = (inquiry) => ["honeypot", "_honeypot", "website", "_got
 });
 
 const createEmailBodies = ({ name, email, mobile, serviceNeeds, message, origin, source, timestamp }) => {
+  const customerPhoneLink = `tel:${encodeURIComponent(mobile)}`;
+  const customerWhatsAppNumber = mobile.replace(/\D/g, "");
+  const customerWhatsAppLink = customerWhatsAppNumber
+    ? `https://wa.me/${customerWhatsAppNumber}`
+    : "";
   const plainText = [
     "Repair Inquiry",
     "==============",
@@ -62,6 +67,9 @@ const createEmailBodies = ({ name, email, mobile, serviceNeeds, message, origin,
     message.replace(/\r\n|\r|\n/g, "\r\n"),
     "",
     "Metadata",
+    "Alex Tech Solutions WhatsApp: +977 974-1684071 (https://wa.me/9779741684071)",
+    `Customer phone: ${mobile}`,
+    ...(customerWhatsAppLink ? [`Customer WhatsApp: ${customerWhatsAppLink}`] : []),
     `Origin: ${origin}`,
     `Source: ${source}`,
     `Timestamp (Asia/Kathmandu): ${timestamp}`
@@ -83,7 +91,7 @@ const createEmailBodies = ({ name, email, mobile, serviceNeeds, message, origin,
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
       <tr>
         <td align="center" style="padding:0;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:640px;border-collapse:collapse;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:12px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border-collapse:collapse;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:12px;">
             <tr>
               <td style="padding:24px 24px 12px;">
                 <h1 style="margin:0;color:#111827;font-size:22px;line-height:1.3;">Repair Inquiry</h1>
@@ -96,10 +104,42 @@ const createEmailBodies = ({ name, email, mobile, serviceNeeds, message, origin,
                 </table>
                 <h2 style="margin:22px 0 8px;color:#111827;font-size:16px;">Review notes / message</h2>
                 <div style="padding:14px;background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;color:#374151;font-size:14px;line-height:1.6;overflow-wrap:anywhere;">${escapeHtml(message).replace(/\r\n|\r|\n/g, "<br>")}</div>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin-top:20px;border-collapse:collapse;background-color:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;">
+                  <tr>
+                    <td style="padding:14px 16px;">
+                      <a href="https://wa.me/9779741684071" style="color:#065f46;text-decoration:none;font-size:15px;font-weight:700;line-height:1.5;">
+                        <span style="display:inline-block;margin-right:8px;padding:5px 7px;background-color:#25D366;border-radius:20px;color:#ffffff;font-size:12px;font-weight:700;">WA</span>
+                        Alex Tech Solutions WhatsApp: +977 974-1684071
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin-top:14px;border-collapse:collapse;">
+                  <tr>
+                    <td align="center" bgcolor="#25D366" style="padding:11px 8px;background-color:#25D366;border-radius:6px;">
+                      <a href="https://wa.me/9779741684071" style="color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;">WA&nbsp; Message Business WhatsApp</a>
+                    </td>
+                    <td width="8" style="width:8px;font-size:0;line-height:0;">&nbsp;</td>
+                    <td align="center" bgcolor="#2563eb" style="padding:11px 8px;background-color:#2563eb;border-radius:6px;">
+                      <a href="mailto:${escapeHtml(email)}" style="color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;">Reply via Email</a>
+                    </td>
+                    <td width="8" style="width:8px;font-size:0;line-height:0;">&nbsp;</td>
+                    <td align="center" bgcolor="#f97316" style="padding:11px 8px;background-color:#f97316;border-radius:6px;">
+                      <a href="${escapeHtml(customerPhoneLink)}" style="color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;">Call Customer</a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:12px 0 0;color:#6b7280;font-size:12px;line-height:1.6;">
+                  Customer quick contact:
+                  <a href="${escapeHtml(customerPhoneLink)}" style="color:#2563eb;text-decoration:underline;">Call ${escapeHtml(mobile)}</a>
+                  ${customerWhatsAppLink ? `&nbsp;|&nbsp;<a href="${escapeHtml(customerWhatsAppLink)}" style="color:#16a34a;text-decoration:underline;">WhatsApp customer</a>` : ""}
+                </p>
               </td>
             </tr>
             <tr>
               <td style="padding:16px 24px;background-color:#f9fafb;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.6;overflow-wrap:anywhere;">
+                <strong style="color:#374151;">Business:</strong> <a href="https://alextechsolutions.sidhantpatel.com.np" style="color:#2563eb;text-decoration:underline;">alextechsolutions.sidhantpatel.com.np</a><br>
+                <strong style="color:#374151;">WhatsApp:</strong> <a href="https://wa.me/9779741684071" style="color:#16a34a;text-decoration:underline;">+977 974-1684071</a><br>
                 <strong style="color:#374151;">Origin:</strong> ${escapeHtml(origin)}<br>
                 <strong style="color:#374151;">Source:</strong> ${escapeHtml(source)}<br>
                 <strong style="color:#374151;">Timestamp (Asia/Kathmandu):</strong> ${escapeHtml(timestamp)}
