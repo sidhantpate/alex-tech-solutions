@@ -1363,6 +1363,36 @@ html[data-theme="dark"] .theme-icon-moon {
     gap: 0.5rem;
 }
 
+.contact-map {
+    width: 100%;
+}
+
+.contact-map-frame {
+    width: 100%;
+    height: 300px;
+    overflow: hidden;
+    border: 1px solid var(--gray-lighter);
+    border-radius: var(--radius);
+}
+
+.contact-map-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.contact-map-link {
+    display: inline-block;
+    margin-top: 0.75rem;
+    color: var(--primary);
+    font-weight: 600;
+    transition: color var(--transition);
+}
+
+.contact-map-link:hover {
+    color: var(--primary-dark);
+}
+
 .contact-form {
     background: linear-gradient(135deg, var(--white) 0%, var(--bg) 100%);
     padding: 3rem;
@@ -1584,10 +1614,16 @@ html[data-theme="dark"] .theme-icon-moon {
 
 .footer-content {
     display: grid;
-    grid-template-columns: 1.35fr 1fr 1fr 1fr 1.15fr;
+    grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.15fr);
     gap: 2rem;
     align-items: start;
     padding-bottom: 2rem;
+    min-width: 0;
+}
+
+.footer-content > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .footer-brand .logo {
@@ -1603,7 +1639,8 @@ html[data-theme="dark"] .theme-icon-moon {
 }
 
 .footer-links h4,
-.footer-contact h4 {
+.footer-contact h4,
+.footer-profiles h4 {
     color: var(--white);
     font-size: 1.05rem;
     margin-bottom: 1.25rem;
@@ -1634,6 +1671,17 @@ html[data-theme="dark"] .theme-icon-moon {
 .footer-links .pwa-install-button:hover {
     color: var(--accent);
     padding-left: 0.5rem;
+}
+
+.footer-profiles a {
+    display: block;
+    color: var(--gray-light);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.footer-profiles a:hover {
+    color: var(--accent);
 }
 
 .app-download-overlay {
@@ -1765,10 +1813,13 @@ html[data-theme="dark"] .theme-icon-moon {
 }
 
 .footer-qr {
-    grid-column: 5;
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
+    padding: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.04);
 }
 
 .footer-qr h4 {
@@ -1785,7 +1836,9 @@ html[data-theme="dark"] .theme-icon-moon {
 
 .footer-qr img {
     width: 118px;
+    height: 118px;
     max-width: 100%;
+    object-fit: contain;
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
@@ -1803,7 +1856,7 @@ html[data-theme="dark"] .theme-icon-moon {
 .footer-bottom p {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.35rem 1.25rem;
 }
@@ -2060,13 +2113,6 @@ body.video-ad-open {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .footer-content {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .footer-qr {
-        grid-column: auto;
-    }
 }
 
 @media (max-width: 768px) {
@@ -2093,11 +2139,6 @@ body.video-ad-open {
 
     .features-grid {
         grid-template-columns: 1fr;
-    }
-
-    .footer-content {
-        grid-template-columns: 1fr;
-        text-align: center;
     }
 
     .footer-brand p {
@@ -2216,12 +2257,6 @@ body.video-ad-open {
         padding: 2rem;
     }
 
-    .footer-content {
-        grid-template-columns: 1fr;
-        gap: 2rem;
-        text-align: center;
-    }
-
     .footer-brand p {
         margin: 0 auto;
     }
@@ -2235,6 +2270,42 @@ body.video-ad-open {
         flex-direction: row;
         justify-content: space-around;
         gap: 1.5rem;
+    }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+    .footer-content {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer-qr {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 639px) {
+    .contact-map-frame {
+        height: 240px;
+    }
+
+    .footer-content {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.75rem;
+        text-align: center;
+    }
+
+    .footer-qr {
+        align-items: center;
+    }
+
+    .footer-qr p {
+        margin: 0 auto;
+    }
+
+    .footer-bottom p {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.5rem;
     }
 }
 
