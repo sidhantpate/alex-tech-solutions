@@ -6,7 +6,7 @@ const allowedOrigins = new Set([
   "https://sidhantpatel.com.np"
 ]);
 
-const fromAddress = "hello@alextechsolutions.sidhantpatel.com.np";
+const fromAddress = "info@alextechsolutions.sidhantpatel.com.np";
 const toAddress = "patelalex2728@gmail.com";
 const fieldMaxLengths = {
   name: 120,
