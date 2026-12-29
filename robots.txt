@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alextechsolution.com.np/sitemap.xml

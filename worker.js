@@ -1,6 +1,8 @@
 import { EmailMessage } from "cloudflare:email";
 
 const allowedOrigins = new Set([
+  "https://alextechsolution.com.np",
+  "https://www.alextechsolution.com.np",
   "https://alextechsolutions.sidhantpatel.com.np",
   "https://www.alextechsolutions.sidhantpatel.com.np",
   "https://sidhantpatel.com.np"
@@ -138,7 +140,7 @@ const createEmailBodies = ({ name, email, mobile, serviceNeeds, message, origin,
             </tr>
             <tr>
               <td style="padding:16px 24px;background-color:#f9fafb;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.6;overflow-wrap:anywhere;">
-                <strong style="color:#374151;">Business:</strong> <a href="https://alextechsolutions.sidhantpatel.com.np" style="color:#2563eb;text-decoration:underline;">alextechsolutions.sidhantpatel.com.np</a><br>
+                <strong style="color:#374151;">Business:</strong> <a href="https://alextechsolution.com.np" style="color:#2563eb;text-decoration:underline;">alextechsolution.com.np</a><br>
                 <strong style="color:#374151;">WhatsApp:</strong> <a href="https://wa.me/9779741684071" style="color:#16a34a;text-decoration:underline;">+977 974-1684071</a><br>
                 <strong style="color:#374151;">Origin:</strong> ${escapeHtml(origin)}<br>
                 <strong style="color:#374151;">Source:</strong> ${escapeHtml(source)}<br>
