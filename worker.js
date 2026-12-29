@@ -3,9 +3,7 @@ import { EmailMessage } from "cloudflare:email";
 const allowedOrigins = new Set([
   "https://alextechsolution.com.np",
   "https://www.alextechsolution.com.np",
-  "https://alextechsolution.com.np",
-  "https://www.alextechsolution.com.np",
-  "https://alextechsolution.com.np"
+  "https://sidhantpatel.com.np"
 ]);
 
 const fromAddress = "info@alextechsolution.com.np";
@@ -209,7 +207,7 @@ const createConfirmationBodies = ({ name, mobile, serviceNeeds, message, origin,
               <td style="padding:16px 24px;background-color:#f9fafb;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.6;overflow-wrap:anywhere;">
                 <strong style="color:#374151;">Site:</strong> ${escapeHtml(origin)}<br>
                 <strong style="color:#374151;">Source:</strong> ${escapeHtml(source)}<br>
-                <strong style="color:#374151;">Contact:</strong> info@alextechsolutions.com | +977 9810286732<br>
+                <strong style="color:#374151;">Contact:</strong> info@alextechsolution.com.np | +977 9810286732<br>
                 <strong style="color:#374151;">Submitted:</strong> ${escapeHtml(timestamp)}
               </td>
             </tr>
