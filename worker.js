@@ -3,12 +3,12 @@ import { EmailMessage } from "cloudflare:email";
 const allowedOrigins = new Set([
   "https://alextechsolution.com.np",
   "https://www.alextechsolution.com.np",
-  "https://alextechsolutions.sidhantpatel.com.np",
-  "https://www.alextechsolutions.sidhantpatel.com.np",
-  "https://sidhantpatel.com.np"
+  "https://alextechsolution.com.np",
+  "https://www.alextechsolution.com.np",
+  "https://alextechsolution.com.np"
 ]);
 
-const fromAddress = "info@alextechsolutions.sidhantpatel.com.np";
+const fromAddress = "info@alextechsolution.com.np";
 const toAddress = "patelalex2728@gmail.com";
 const fieldMaxLengths = {
   name: 120,
@@ -180,7 +180,7 @@ const createConfirmationBodies = ({ name, mobile, serviceNeeds, message, origin,
     "Site and contact information",
     `Site: ${origin}`,
     `Source: ${source}`,
-    `Contact: info@alextechsolutions.com | +977 9810286732`,
+    `Contact: info@alextechsolution.com.np | +977 9810286732`,
     `Submitted: ${timestamp}`
   ].join("\r\n");
   const html = `<!doctype html>
