@@ -1222,6 +1222,53 @@ html[data-theme="dark"] .theme-icon-moon {
 }
 
 /* ============================================
+   TECHNICIAN PROFILE SECTION
+   ============================================ */
+
+.technician-profile {
+    padding: 80px 0;
+    background: var(--bg);
+}
+
+.technician-profile .section-header {
+    margin-bottom: 2rem;
+}
+
+.technician-card {
+    width: min(100%, 380px);
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--gray-lighter);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+}
+
+.technician-card img {
+    width: 100%;
+    height: auto;
+}
+
+.technician-card figcaption {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1.25rem;
+}
+
+.technician-name {
+    color: var(--dark);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.technician-role {
+    color: var(--gray);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+/* ============================================
    STORE GALLERY SECTION
    ============================================ */
 
@@ -2477,6 +2524,15 @@ html[data-theme="dark"] .about {
 
 html[data-theme="dark"] .gallery {
     background: #0f172a;
+}
+
+html[data-theme="dark"] .technician-profile {
+    background: #0f172a;
+}
+
+html[data-theme="dark"] .technician-card {
+    background: #1e293b;
+    border-color: #334155;
 }
 
 html[data-theme="dark"] .about-card {
