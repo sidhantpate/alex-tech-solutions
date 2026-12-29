@@ -1222,6 +1222,82 @@ html[data-theme="dark"] .theme-icon-moon {
 }
 
 /* ============================================
+   STORE GALLERY SECTION
+   ============================================ */
+
+.gallery {
+    padding: 100px 0;
+    background: var(--white);
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.gallery-card {
+    position: relative;
+    min-height: 340px;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-lg);
+    background: var(--dark-soft);
+    box-shadow: var(--shadow-md);
+}
+
+.gallery-card::after {
+    position: absolute;
+    z-index: 0;
+    inset: 30% 0 0;
+    background: linear-gradient(180deg, transparent, rgba(7, 15, 35, 0.88));
+    content: '';
+}
+
+.gallery-card img {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.gallery-card:hover img {
+    transform: scale(1.055);
+}
+
+.gallery-card figcaption {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    left: 1.25rem;
+    display: grid;
+    gap: 0.35rem;
+    color: #fff;
+}
+
+.gallery-label {
+    width: fit-content;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    background: rgba(0, 102, 255, 0.78);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.gallery-caption {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* ============================================
    FEATURES / WHY US SECTION
    ============================================ */
 
@@ -2113,6 +2189,14 @@ body.video-ad-open {
         grid-template-columns: repeat(2, 1fr);
     }
 
+    .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gallery-card:last-child {
+        grid-column: 1 / -1;
+    }
+
 }
 
 @media (max-width: 768px) {
@@ -2139,6 +2223,16 @@ body.video-ad-open {
 
     .features-grid {
         grid-template-columns: 1fr;
+    }
+
+    .gallery-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .gallery-card,
+    .gallery-card:last-child {
+        grid-column: auto;
+        min-height: 300px;
     }
 
     .footer-brand p {
@@ -2381,6 +2475,10 @@ html[data-theme="dark"] .about {
     background: #0f172a;
 }
 
+html[data-theme="dark"] .gallery {
+    background: #0f172a;
+}
+
 html[data-theme="dark"] .about-card {
     background: #1e293b;
     border-color: #334155;
@@ -2463,6 +2561,7 @@ body {
 .hero,
 .services,
 .about,
+.gallery,
 .why-us,
 .contact,
 .footer {
