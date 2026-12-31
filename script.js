@@ -281,7 +281,7 @@ revealElements.forEach(element => revealObserver.observe(element));
 // Contact form handling element reference
 const contactForm = document.getElementById('contactForm');
 
-// Smooth scroll offset for fixed header (unchanged)
+// Smooth scroll offset for fixed header (with #track-repair input focus)
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener('click', function (e) {
     const targetId = this.getAttribute('href');
@@ -297,6 +297,10 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         top: top,
         behavior: 'smooth'
       });
+
+      if (targetId === '#track-repair') {
+        document.getElementById('trackTicketId')?.focus({ preventScroll: true });
+      }
     }
   });
 });
@@ -334,6 +338,69 @@ const showToast = (text, duration = 2800) => {
     messageToast.classList.add('toast-hidden');
   }, duration);
 };
+
+const orderConfirmOverlay = document.getElementById('orderConfirmOverlay');
+const orderConfirmClose = document.getElementById('orderConfirmClose');
+const createdTicketNotice = document.getElementById('createdTicketNotice');
+let orderConfirmTimer = null;
+
+const hideOrderConfirm = () => {
+  if (!orderConfirmOverlay) return;
+  clearTimeout(orderConfirmTimer);
+  orderConfirmOverlay.classList.remove('order-visible');
+  orderConfirmOverlay.classList.add('order-hidden');
+  const card = orderConfirmOverlay.querySelector('.order-card');
+  if (card) {
+    card.classList.remove('order-active');
+  }
+};
+
+const showOrderConfirm = () => {
+  if (!orderConfirmOverlay) return;
+  clearTimeout(orderConfirmTimer);
+  orderConfirmOverlay.classList.remove('order-hidden');
+  orderConfirmOverlay.classList.add('order-visible');
+
+  const card = orderConfirmOverlay.querySelector('.order-card');
+  if (card) {
+    card.classList.remove('order-active');
+    void card.offsetWidth;
+    setTimeout(() => card.classList.add('order-active'), 100);
+  }
+
+  orderConfirmTimer = window.setTimeout(hideOrderConfirm, 3800);
+};
+
+if (orderConfirmClose) {
+  orderConfirmClose.addEventListener('click', hideOrderConfirm);
+}
+
+if (orderConfirmOverlay) {
+  orderConfirmOverlay.addEventListener('click', (event) => {
+    if (event.target === orderConfirmOverlay) {
+      hideOrderConfirm();
+    }
+  });
+}
+
+window.addEventListener('repair-ticket-created', (event) => {
+  const ticketId = event.detail?.ticketId;
+  if (!createdTicketNotice || typeof ticketId !== 'string' || !ticketId) return;
+  createdTicketNotice.replaceChildren(
+    document.createTextNode(`Your Ticket ID is ${ticketId}. Save it to track your repair. `)
+  );
+  const link = document.createElement('a');
+  link.href = '#track-repair';
+  link.textContent = 'Track repair status';
+  link.addEventListener('click', () => {
+    hideOrderConfirm();
+  });
+  createdTicketNotice.appendChild(link);
+  createdTicketNotice.hidden = false;
+  if (orderConfirmOverlay?.classList.contains('order-hidden')) {
+    showToast(`Repair Ticket ID: ${ticketId}`);
+  }
+});
 
 const onBookingClick = (event) => {
   if (event.currentTarget.getAttribute('href') === '#contact') {
@@ -609,61 +676,3 @@ if (trackRepairForm) {
     }
   });
 }
-
-const orderConfirmOverlay = document.getElementById('orderConfirmOverlay');
-const orderConfirmClose = document.getElementById('orderConfirmClose');
-const createdTicketNotice = document.getElementById('createdTicketNotice');
-
-window.addEventListener('repair-ticket-created', (event) => {
-  const ticketId = event.detail?.ticketId;
-  if (!createdTicketNotice || typeof ticketId !== 'string' || !ticketId) return;
-  createdTicketNotice.replaceChildren(
-    document.createTextNode(`Your Ticket ID is ${ticketId}. Save it to track your repair. `)
-  );
-  const link = document.createElement('a');
-  link.href = '#track-repair';
-  link.textContent = 'Track repair status';
-  createdTicketNotice.appendChild(link);
-  createdTicketNotice.hidden = false;
-  if (orderConfirmOverlay?.classList.contains('order-hidden')) {
-    showToast(`Repair Ticket ID: ${ticketId}`);
-  }
-});
-
-const hideOrderConfirm = () => {
-  if (!orderConfirmOverlay) return;
-  orderConfirmOverlay.classList.remove('order-visible');
-  orderConfirmOverlay.classList.add('order-hidden');
-  const card = orderConfirmOverlay.querySelector('.order-card');
-  if (card) {
-    card.classList.remove('order-active');
-  }
-};
-
-const showOrderConfirm = () => {
-  if (!orderConfirmOverlay) return;
-  orderConfirmOverlay.classList.remove('order-hidden');
-  orderConfirmOverlay.classList.add('order-visible');
-
-  const card = orderConfirmOverlay.querySelector('.order-card');
-  if (card) {
-    card.classList.remove('order-active');
-    void card.offsetWidth;
-    setTimeout(() => card.classList.add('order-active'), 100);
-  }
-
-  window.setTimeout(hideOrderConfirm, 3800);
-};
-
-if (orderConfirmClose) {
-  orderConfirmClose.addEventListener('click', hideOrderConfirm);
-}
-
-if (orderConfirmOverlay) {
-  orderConfirmOverlay.addEventListener('click', (event) => {
-    if (event.target === orderConfirmOverlay) {
-      hideOrderConfirm();
-    }
-  });
-}
-
