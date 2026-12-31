@@ -271,16 +271,16 @@
         <div class="container">
             <div class="section-header">
                 <h2>Track Your Repair</h2>
-                <p>Enter the Gmail address used for your booking and your Ticket ID.</p>
+                <p>Enter the Mobile Number used for your booking and your Ticket ID.</p>
             </div>
             <form id="trackRepairForm" class="track-form" novalidate>
                 <div class="form-group">
-                    <label for="trackEmail">Gmail</label>
-                    <input type="email" id="trackEmail" name="email" autocomplete="email" maxlength="254" required>
+                    <label for="trackMobile">Mobile Number</label>
+                    <input type="tel" id="trackMobile" name="mobile" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="98XXXXXXXX" required>
                 </div>
                 <div class="form-group">
                     <label for="trackTicketId">Ticket ID</label>
-                    <input type="text" id="trackTicketId" name="ticketId" autocomplete="off" maxlength="150" placeholder="e.g.  ID or TKT-001" required>
+                    <input type="text" id="trackTicketId" name="ticketId" autocomplete="off" maxlength="150" placeholder="e.g. TKT-001" required>
                 </div>
                 <button id="trackSubmit" type="submit" class="btn btn-primary">Track Status</button>
                 <p id="trackFeedback" class="track-feedback" role="status" aria-live="polite" hidden></p>

@@ -27,11 +27,12 @@
   async function save(form) {
     const v = {};
     for (const key in FIELDS) v[key] = read(form, FIELDS[key]).slice(0, LIMITS[key] || 1000);
-    if (!v.customerName || v.mobile.length < 7) {
+    const mobile = v.mobile.replace(/\D/g, "");
+    if (!v.customerName || mobile.length < 10) {
       return console.warn("Booking not saved: check FIELDS selectors", v);
     }
     const data = {
-      customerName: v.customerName, mobile: v.mobile, email: v.email,
+      customerName: v.customerName, mobile, email: v.email,
       laptopModel: v.laptopModel,
       issue: [v.service, v.details].filter(Boolean).join(" - ").slice(0, 1000),
       condition: "Not Working", status: "Received", paymentStatus: "Unpaid"

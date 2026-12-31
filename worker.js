@@ -107,6 +107,10 @@ const jsonResponse = (body, status, origin) => {
     if ("timestampValue" in value) return value.timestampValue;
     return null;
   };
+  const normalizeNepalMobile = (value) => {
+    const digits = String(value || "").replace(/\D/g, "");
+    return digits.length >= 10 ? digits.slice(-10) : "";
+  };
   const maskName = (name) => String(name || "Customer").trim().split(/\s+/).filter(Boolean)
     .map((part) => `${Array.from(part)[0] || "*"}***`).join(" ") || "Customer";
   const publicRepairStatus = (status) => {
@@ -136,7 +140,7 @@ const jsonResponse = (body, status, origin) => {
       status: publicRepairStatus(firestoreValue(fields.status)),
       repairCost: Number.isFinite(cost) && cost >= 0 ? cost : 0,
       paymentStatus: paymentStatus === "Paid" ? "Paid" : "Unpaid",
-      lastUpdated: firestoreDate(updatedAt)
+      updatedAt: firestoreDate(updatedAt)
     };
   };
   const findRepairByTicket = async (ticketId, accessToken) => {
@@ -168,11 +172,11 @@ const jsonResponse = (body, status, origin) => {
     return rows.find((row) => row.document)?.document || null;
   };
   const trackRepair = async (url, env, origin) => {
-    const email = (url.searchParams.get("email") || "").trim().toLowerCase();
+    const mobile = normalizeNepalMobile(url.searchParams.get("mobile"));
     const ticketId = (url.searchParams.get("ticketId") || "").trim();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
+    if (!mobile ||
         !ticketId || ticketId.length > 150) {
-      return jsonResponse({ error: "Enter a valid Gmail address and ticket ID." }, 400, origin);
+      return jsonResponse({ error: "Enter a valid Mobile Number and ticket ID." }, 400, origin);
     }
     if (!env.FIREBASE_SERVICE_ACCOUNT_JSON) {
       console.error("Repair tracking is unavailable: FIREBASE_SERVICE_ACCOUNT_JSON is not configured.");
@@ -181,8 +185,13 @@ const jsonResponse = (body, status, origin) => {
     try {
       const accessToken = await getFirestoreAccessToken(env.FIREBASE_SERVICE_ACCOUNT_JSON);
       const document = await findRepairByTicket(ticketId, accessToken);
-      if (!document || String(firestoreValue(document.fields?.email) || "").trim().toLowerCase() !== email) {
-        return jsonResponse({ error: "No repair matched that Gmail address and ticket ID." }, 404, origin);
+      const storedMobile = document && (
+        firestoreValue(document.fields?.mobile) ||
+        firestoreValue(document.fields?.phone) ||
+        firestoreValue(document.fields?.phoneNumber)
+      );
+      if (!document || normalizeNepalMobile(storedMobile) !== mobile) {
+        return jsonResponse({ error: "No repair matched that Mobile Number and ticket ID." }, 404, origin);
       }
       return jsonResponse({ repair: publicRepair(document) }, 200, origin);
     } catch (error) {

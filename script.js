@@ -525,7 +525,7 @@ if (trackRepairForm) {
   const trackSubmit = document.getElementById('trackSubmit');
   const trackFeedback = document.getElementById('trackFeedback');
   const trackResult = document.getElementById('trackResult');
-  const trackEmail = document.getElementById('trackEmail');
+  const trackMobile = document.getElementById('trackMobile');
   const trackTicketId = document.getElementById('trackTicketId');
   const formatNPR = (value) => {
     const amount = Number(value);
@@ -534,18 +534,25 @@ if (trackRepairForm) {
 
   trackRepairForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (!trackRepairForm.reportValidity()) return;
-
     trackResult.hidden = true;
     trackFeedback.hidden = true;
     trackFeedback.textContent = '';
+    if (!trackRepairForm.reportValidity()) return;
+
+    const mobile = trackMobile.value.replace(/\D/g, '');
+    if (mobile.length < 10) {
+      trackFeedback.textContent = 'Enter a valid Mobile Number and Ticket ID.';
+      trackFeedback.hidden = false;
+      return;
+    }
+
     trackSubmit.disabled = true;
     trackSubmit.textContent = 'Checking...';
     trackSubmit.setAttribute('aria-busy', 'true');
 
     try {
       const params = new URLSearchParams({
-        email: trackEmail.value.trim().toLowerCase(),
+        mobile,
         ticketId: trackTicketId.value.trim()
       });
       const response = await fetch(`/api/track?${params}`, {
@@ -553,7 +560,7 @@ if (trackRepairForm) {
       });
       const data = await response.json().catch(() => null);
       if (response.status === 404) {
-        trackFeedback.textContent = 'No repair matched that Gmail address and Ticket ID. Check both and try again.';
+        trackFeedback.textContent = 'No repair matched that Mobile Number and Ticket ID. Check both and try again.';
         trackFeedback.hidden = false;
         return;
       }
@@ -571,7 +578,7 @@ if (trackRepairForm) {
         status: repair.status,
         repairCost: formatNPR(repair.repairCost),
         paymentStatus: repair.paymentStatus,
-        lastUpdated: repair.lastUpdated || 'Not available'
+        lastUpdated: repair.updatedAt || 'Not available'
       };
       trackResult.querySelectorAll('[data-track-field]').forEach((field) => {
         const key = field.dataset.trackField;

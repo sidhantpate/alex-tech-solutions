@@ -43,4 +43,4 @@ The public repair lookup is served by `GET /api/track` in `worker.js`. It reads 
 wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON
 ```
 
-Do not commit the service-account JSON or grant this account write access. Ticket lookup accepts the Firestore document ID or the portal's `ticketId` value and also requires the booking Gmail address.
+Do not commit the service-account JSON or grant this account write access. Ticket lookup accepts the Firestore document ID or the portal's `ticketId` value and requires both that ticket match and the booking Mobile Number. Bookings store the number in the `mobile` field; lookup strips formatting and compares the last 10 digits, so numbers with or without Nepal's `+977` country code (including existing formatted records) remain searchable. The public response includes a masked customer name and repair details only; it never includes a phone number or email address.
