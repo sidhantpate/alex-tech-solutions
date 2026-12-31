@@ -6,15 +6,15 @@
   const API_KEY = "AIzaSyB0Ma6nWebmLEbZgKrAS_osECO5bWH0sR0";
 
   // Change these to match your form's real id / name attributes
-  const FORM = "#contact form";
-  const FIELDS = {
-    customerName: '[name="name"], [name="fullName"], [name="full_name"], #name, #fullName',
-    email:        '[name="email"], input[type="email"]',
-    mobile:       '[name="mobile"], [name="phone"], input[type="tel"]',
-    laptopModel:  '[name="model"], [name="laptopModel"], [name="brand"]',
-    service:      '[name="service"], [name="services"], [name="serviceType"]',
-    details:      'textarea'
-  };
+  const FORM = "#contactForm";
+const FIELDS = {
+  customerName: '[name="name"], #name',
+  email:        '[name="email"], #email',
+  mobile:       '[name="phone"], #phone',
+  laptopModel:  '[name="model"], [name="laptopModel"]',
+  service:      '[name="service"], #service',
+  details:      '[name="message"], #message'
+};
   const LIMITS = { customerName: 80, email: 120, mobile: 20, laptopModel: 100 };
   let last = "";
 
