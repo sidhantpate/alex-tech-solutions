@@ -331,20 +331,24 @@
                     <fieldset class="form-step" data-form-step="0">
                         <legend data-step-heading tabindex="-1">Your details</legend>
                         <div class="form-group">
-                            <label for="name">Full Name</label>
-                            <input type="text" id="name" name="name" required placeholder="">
+                            <label for="customerName">Full Name</label>
+                            <input type="text" id="customerName" name="customerName" required placeholder="">
                         </div>
                         <div class="form-group">
                             <label for="email">Email</label>
                             <input type="email" id="email" name="email" required placeholder="">
                         </div>
                         <div class="form-group">
-                            <label for="phone">Mobile</label>
-                            <input type="tel" id="phone" name="phone" required placeholder="">
+                            <label for="mobile">Mobile</label>
+                            <input type="tel" id="mobile" name="mobile" required placeholder="">
                         </div>
                     </fieldset>
                     <fieldset class="form-step" data-form-step="1" hidden>
                         <legend data-step-heading tabindex="-1">Service needs</legend>
+                        <div class="form-group">
+                            <label for="laptopModel">Laptop Model</label>
+                            <input type="text" id="laptopModel" name="laptopModel" placeholder="Brand and model (optional)">
+                        </div>
                         <div class="form-group">
                             <label for="service">Service Needed</label>
                             <select id="service" name="service" required>
@@ -355,8 +359,8 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="message">Review notes</label>
-                            <textarea id="message" name="message" rows="4" required placeholder="Tell us about your laptop issue or what you're looking for..."></textarea>
+                            <label for="details">Review notes</label>
+                            <textarea id="details" name="details" rows="4" required placeholder="Tell us about your laptop issue or what you're looking for..."></textarea>
                         </div>
                     </fieldset>
                     <section class="form-step form-review-step" data-form-step="2" aria-labelledby="formReviewHeading" hidden>
@@ -470,6 +474,7 @@
             <button type="button" class="btn btn-secondary order-close" id="orderConfirmClose">Got it</button>
         </div>
     </div>
+    <script src="/booking-integration.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
