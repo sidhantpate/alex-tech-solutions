@@ -1759,6 +1759,16 @@ html[data-theme="dark"] .theme-icon-moon {
     background: var(--white);
 }
 
+section[id],
+#track-repair {
+    scroll-margin-top: 96px;
+}
+
+#track-repair:target .track-form {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.14), var(--shadow-lg);
+}
+
 .track-form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1968,14 +1978,16 @@ html[data-theme="dark"] .theme-icon-moon {
     transition: opacity 0.28s ease;
 }
 
-.app-download-visible {
+.app-download-overlay.app-download-visible {
     opacity: 1;
     pointer-events: auto;
+    visibility: visible;
 }
 
-.app-download-hidden {
+.app-download-overlay.app-download-hidden {
     opacity: 0;
     pointer-events: none;
+    visibility: hidden;
 }
 
 .app-download-card {
@@ -2952,4 +2964,28 @@ strong,
         max-width: 130px;
         gap: 0.15rem;
     }
+}
+
+/* Desktop anchor offset & focus highlight for Track Repair */
+section[id],
+#track-repair {
+    scroll-margin-top: 96px;
+}
+
+#track-repair:target .track-form {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.14), var(--shadow-lg);
+}
+
+/* Ensure hidden modal stays non-interactive even if JS toggles classes */
+.app-download-overlay.app-download-hidden {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.app-download-overlay.app-download-visible {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
 }
