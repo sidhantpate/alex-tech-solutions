@@ -25,6 +25,15 @@
     return els.map(el => el.value.trim()).filter(Boolean).join(", ");
   }
 
+  function generateTicketId(length = 5) {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const bytes = new Uint8Array(length);
+    crypto.getRandomValues(bytes);
+    let code = "";
+    for (let i = 0; i < length; i++) code += alphabet[bytes[i] % alphabet.length];
+    return `TKT-${code}`;
+  }
+
   async function save(form) {
     if (!form) throw new Error("Repair booking form was not found.");
     const v = {};
@@ -57,20 +66,29 @@
     fields.paidAt = { nullValue: null };
 
     const root = `projects/${PROJECT_ID}/databases/(default)/documents`;
-    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-    fields.ticketId = { stringValue: id };
     const promise = (async () => {
       try {
-        const res = await fetch(`https://firestore.googleapis.com/v1/${root}:commit?key=${API_KEY}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ writes: [{
-            update: { name: `${root}/repairs/${id}`, fields },
-            currentDocument: { exists: false },
-            updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }]
-          }] })
-        });
-        if (!res.ok) throw new Error(await res.text());
+        let id = "";
+        let committed = false;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          id = generateTicketId(5);
+          const docFields = { ...fields, ticketId: { stringValue: id } };
+          const res = await fetch(`https://firestore.googleapis.com/v1/${root}:commit?key=${API_KEY}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ writes: [{
+              update: { name: `${root}/repairs/${id}`, fields: docFields },
+              currentDocument: { exists: false },
+              updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }]
+            }] })
+          });
+          if (res.ok) {
+            committed = true;
+            break;
+          }
+          if (res.status !== 409) throw new Error(await res.text());
+        }
+        if (!committed) throw new Error("Could not allocate a unique Ticket ID.");
         savedBooking = { signature, ticketId: id };
         window.dispatchEvent(new CustomEvent("repair-ticket-created", { detail: { ticketId: id } }));
         return id;
