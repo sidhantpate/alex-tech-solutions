@@ -482,7 +482,13 @@ if (contactForm) {
     setSubmitState(true);
     showToast('Sending your message...');
 
+    let ticketId = '';
     try {
+      if (typeof window.saveRepairBooking !== 'function') {
+        throw new Error('Repair ticket creation is unavailable. Please try again later.');
+      }
+      ticketId = await window.saveRepairBooking(contactForm);
+
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: {
@@ -509,11 +515,17 @@ if (contactForm) {
         const errorMsg = typeof data?.error === 'string' && data.error.trim()
           ? data.error
           : `Submission failed (HTTP ${res.status}). Please try again.`;
+        if (ticketId) showOrderConfirm();
         showToast(errorMsg, 4500);
       }
     } catch (err) {
       console.error(err);
-      showToast('Network error: your message was not sent. Please check your connection and try again.', 4500);
+      if (ticketId) {
+        showOrderConfirm();
+        showToast(`Your repair ticket is ${ticketId}, but your message could not be sent. Please contact us if you need help.`, 4500);
+      } else {
+        showToast(err instanceof Error ? err.message : 'Repair ticket creation failed. Please try again.', 4500);
+      }
     } finally {
       setSubmitState(false);
     }

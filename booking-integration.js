@@ -16,7 +16,8 @@
     details:      '[name="message"], #message'
   };
   const LIMITS = { customerName: 80, email: 120, mobile: 20, laptopModel: 100 };
-  let last = "";
+  let pendingBooking = null;
+  let savedBooking = null;
 
   function read(form, selector) {
     const els = [...form.querySelectorAll(selector)]
@@ -25,11 +26,13 @@
   }
 
   async function save(form) {
+    if (!form) throw new Error("Repair booking form was not found.");
     const v = {};
     for (const key in FIELDS) v[key] = read(form, FIELDS[key]).slice(0, LIMITS[key] || 1000);
-    const mobile = v.mobile.replace(/\D/g, "");
+    const digits = v.mobile.replace(/\D/g, "");
+    const mobile = digits.length > 10 ? digits.slice(-10) : digits;
     if (!v.customerName || mobile.length < 10) {
-      return console.warn("Booking not saved: check FIELDS selectors", v);
+      throw new Error("Enter a valid name and Mobile Number before creating a repair ticket.");
     }
     const data = {
       customerName: v.customerName, mobile, email: v.email,
@@ -38,8 +41,14 @@
       condition: "Not Working", status: "Received", paymentStatus: "Unpaid"
     };
     const signature = JSON.stringify(data);
-    if (signature === last) return; // ignore double submits
-    last = signature;
+    if (savedBooking?.signature === signature) {
+      window.dispatchEvent(new CustomEvent("repair-ticket-created", { detail: { ticketId: savedBooking.ticketId } }));
+      return savedBooking.ticketId;
+    }
+    if (pendingBooking) {
+      if (pendingBooking.signature === signature) return pendingBooking.promise;
+      throw new Error("A repair ticket is already being created. Please wait.");
+    }
 
     const fields = {};
     for (const k in data) fields[k] = { stringValue: data[k] };
@@ -49,30 +58,33 @@
 
     const root = `projects/${PROJECT_ID}/databases/(default)/documents`;
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-    try {
-      const res = await fetch(`https://firestore.googleapis.com/v1/${root}:commit?key=${API_KEY}`, {
-        method: "POST",
-        keepalive: true, // finishes even if the page redirects after submit
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ writes: [{
-          update: { name: `${root}/repairs/${id}`, fields },
-          currentDocument: { exists: false },
-          updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }]
-        }] })
-      });
-      if (!res.ok) throw new Error(await res.text());
-      window.dispatchEvent(new CustomEvent("repair-ticket-created", { detail: { ticketId: id } }));
-    } catch (err) {
-      last = "";
-      console.error("Booking not saved to Firestore:", err);
-    }
+    fields.ticketId = { stringValue: id };
+    const promise = (async () => {
+      try {
+        const res = await fetch(`https://firestore.googleapis.com/v1/${root}:commit?key=${API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ writes: [{
+            update: { name: `${root}/repairs/${id}`, fields },
+            currentDocument: { exists: false },
+            updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }]
+          }] })
+        });
+        if (!res.ok) throw new Error(await res.text());
+        savedBooking = { signature, ticketId: id };
+        window.dispatchEvent(new CustomEvent("repair-ticket-created", { detail: { ticketId: id } }));
+        return id;
+      } catch (err) {
+        console.error("Booking not saved to Firestore:", err);
+        throw new Error("We couldn't create your repair ticket. Please try again.");
+      } finally {
+        pendingBooking = null;
+      }
+    })();
+    pendingBooking = { signature, promise };
+    return promise;
   }
 
-  // Capture phase: reads the values before your own handler can reset the form
-  document.addEventListener("submit", e => {
-    if (e.target.matches(FORM)) save(e.target);
-  }, true);
-
-  // If your form sends from a button click instead of "submit", call this there
-  window.saveRepairBooking = () => save(document.querySelector(FORM));
+  // The form handler awaits this before confirming a successful booking.
+  window.saveRepairBooking = (form) => save(form || document.querySelector(FORM));
 })();
