@@ -5,18 +5,16 @@
   const PROJECT_ID = "alex-tech-portal";
   const API_KEY = "AIzaSyB0Ma6nWebmLEbZgKrAS_osECO5bWH0sR0";
 
-  // Change these to match your form's real id / name attributes
-  const FORM = "#contact form";
+  const FORM = "#contactForm";
   const FIELDS = {
-    customerName: '[name="name"], [name="fullName"], [name="full_name"], #name, #fullName',
-    email:        '[name="email"], input[type="email"]',
-    mobile:       '[name="mobile"], [name="phone"], input[type="tel"]',
-    laptopModel:  '[name="model"], [name="laptopModel"], [name="brand"]',
-    service:      '[name="service"], [name="services"], [name="serviceType"]',
-    details:      'textarea'
+    customerName: "#customerName",
+    email: "#email",
+    mobile: "#mobile",
+    laptopModel: "#laptopModel",
+    service: "#service",
+    details: "#details"
   };
   const LIMITS = { customerName: 80, email: 120, mobile: 20, laptopModel: 100 };
-  let last = "";
 
   function read(form, selector) {
     const els = [...form.querySelectorAll(selector)]
@@ -25,6 +23,8 @@
   }
 
   async function save(form) {
+    if (!form || !form.checkValidity()) return;
+
     const v = {};
     for (const key in FIELDS) v[key] = read(form, FIELDS[key]).slice(0, LIMITS[key] || 1000);
     if (!v.customerName || v.mobile.length < 7) {
@@ -34,15 +34,16 @@
       customerName: v.customerName, mobile: v.mobile, email: v.email,
       laptopModel: v.laptopModel,
       issue: [v.service, v.details].filter(Boolean).join(" - ").slice(0, 1000),
-      condition: "Not Working", status: "Received", paymentStatus: "Unpaid"
+      condition: "Not Working", status: "Received", repairCost: 0,
+      paymentStatus: "Unpaid"
     };
-    const signature = JSON.stringify(data);
-    if (signature === last) return; // ignore double submits
-    last = signature;
 
     const fields = {};
-    for (const k in data) fields[k] = { stringValue: data[k] };
-    fields.repairCost = { integerValue: "0" };
+    for (const k in data) {
+      fields[k] = typeof data[k] === "number"
+        ? { integerValue: String(data[k]) }
+        : { stringValue: data[k] };
+    }
     fields.completedAt = { nullValue: null };
     fields.paidAt = { nullValue: null };
 
@@ -61,14 +62,15 @@
       });
       if (!res.ok) throw new Error(await res.text());
     } catch (err) {
-      last = "";
       console.error("Booking not saved to Firestore:", err);
     }
   }
 
   // Capture phase: reads the values before your own handler can reset the form
   document.addEventListener("submit", e => {
-    if (e.target.matches(FORM)) save(e.target);
+    if (e.target instanceof HTMLFormElement && e.target.matches(FORM)) {
+      void save(e.target);
+    }
   }, true);
 
   // If your form sends from a button click instead of "submit", call this there

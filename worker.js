@@ -12,6 +12,7 @@ const fieldMaxLengths = {
   name: 120,
   email: 254,
   mobile: 40,
+  laptopModel: 100,
   serviceNeeds: 160,
   message: 5000,
   source: 200
@@ -47,7 +48,7 @@ const hasHoneypotValue = (inquiry) => ["honeypot", "_honeypot", "website", "_got
   return typeof value === "string" ? value.trim().length > 0 : Boolean(value);
 });
 
-const createEmailBodies = ({ name, email, mobile, serviceNeeds, message, origin, source, timestamp }) => {
+const createEmailBodies = ({ name, email, mobile, laptopModel, serviceNeeds, message, origin, source, timestamp }) => {
   const customerPhoneLink = `tel:${encodeURIComponent(mobile)}`;
   const customerWhatsAppNumber = mobile.replace(/\D/g, "");
   const customerWhatsAppLink = customerWhatsAppNumber
@@ -79,6 +80,7 @@ const createEmailBodies = ({ name, email, mobile, serviceNeeds, message, origin,
     ["Customer Name", name || "Not provided"],
     ["Email", email],
     ["Mobile", mobile],
+    ["Laptop model", laptopModel || "Not provided"],
     ["Service needs", serviceNeeds || "Not provided"]
   ].map(([label, value]) => `
             <tr>
@@ -261,6 +263,7 @@ export default {
       name: isNonEmptyString(inquiry.name) ? inquiry.name.trim() : "",
       email: inquiry.email.trim(),
       mobile: inquiry.mobile.trim(),
+      laptopModel: isNonEmptyString(inquiry.laptopModel) ? inquiry.laptopModel.trim() : "",
       serviceNeeds: isNonEmptyString(inquiry.serviceNeeds) ? inquiry.serviceNeeds.trim() : "",
       message: inquiry.message.trim(),
       source: isNonEmptyString(inquiry.source) ? inquiry.source.trim() : "Not provided"

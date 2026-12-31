@@ -372,11 +372,12 @@ if (contactForm) {
 
     const service = document.getElementById('service');
     const reviewFields = [
-      ['Full name', document.getElementById('name').value.trim()],
+      ['Full name', document.getElementById('customerName').value.trim()],
       ['Email', document.getElementById('email').value.trim()],
-      ['Mobile', document.getElementById('phone').value.trim() || 'Not provided'],
+      ['Mobile', document.getElementById('mobile').value.trim() || 'Not provided'],
+      ['Laptop model', document.getElementById('laptopModel').value.trim() || 'Not provided'],
       ['Service needs', service.value ? service.options[service.selectedIndex].textContent : 'Not specified'],
-      ['Review notes', document.getElementById('message').value.trim()]
+      ['Review notes', document.getElementById('details').value.trim()]
     ];
 
     formReview.replaceChildren();
@@ -464,14 +465,15 @@ if (contactForm) {
       }
     }
 
-    const name = document.getElementById('name').value.trim();
+    const name = document.getElementById('customerName').value.trim();
     const email = document.getElementById('email').value.trim();
-    const mobile = document.getElementById('phone').value.trim();
+    const mobile = document.getElementById('mobile').value.trim();
+    const laptopModel = document.getElementById('laptopModel').value.trim();
     const serviceSelect = document.getElementById('service');
     const serviceNeeds = serviceSelect.value
       ? serviceSelect.options[serviceSelect.selectedIndex].textContent.trim()
       : '';
-    const message = document.getElementById('message').value.trim();
+    const message = document.getElementById('details').value.trim();
 
     if (!name || !email || !mobile || !serviceNeeds || !message) {
       showToast('Please fill in all required fields.');
@@ -492,6 +494,7 @@ if (contactForm) {
           name,
           email,
           mobile,
+          laptopModel,
           serviceNeeds,
           message,
           source: 'alextechsolution.com.np'
