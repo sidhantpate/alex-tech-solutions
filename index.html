@@ -44,6 +44,26 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .footer-live .live-visitor-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+        .footer-live .live-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+        }
+    </style>
 </head>
 <body>
     <!-- Header -->
@@ -63,7 +83,6 @@
                 <a href="#track-repair" class="nav-link" aria-label="Track repair">Track</a>
             </nav>
             <div class="header-actions">
-                
                 <a href="https://admin.alextechsolution.com.np/" class="btn btn-secondary header-admin" target="_blank" rel="noopener noreferrer">Admin Login</a>
                 <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">
                     <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -436,7 +455,7 @@
                 <a href="#contact">Contact</a>
                 <a href="#track-repair">Track Repair</a>
                 <a href="https://admin.alextechsolution.com.np/" target="_blank" rel="noopener noreferrer">Admin Login</a>
-                    <button type="button" class="pwa-install-button" id="installAppFooterButton" hidden>Download App</button>
+                <button type="button" class="pwa-install-button" id="installAppFooterButton" hidden>Download App</button>
             </div>
             <div class="footer-contact">
                 <h4>Contact</h4>
@@ -452,7 +471,14 @@
                 <p>Scan this QR code to save our contact or open our business profile quickly.</p>
                 <img src="qrcode_1798636582513.png" alt="Alex Tech Solutions QR code" loading="lazy">
             </div>
-            
+            <div class="footer-live">
+                <h4>Live Visitors</h4>
+                <div class="live-visitor-badge" aria-live="polite">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <span id="liveVisitorCount">1</span>
+                    <span>online now</span>
+                </div>
+            </div>
         </div>
         <div class="footer-bottom">
             <div class="container">
@@ -518,5 +544,57 @@
     </div>
     <script src="booking-integration.js"></script>
     <script src="script.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getDatabase,
+            ref,
+            set,
+            onDisconnect,
+            onValue,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "YOUR_FIREBASE_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+            projectId: "YOUR_PROJECT_ID"
+        };
+
+        const countEl = document.getElementById("liveVisitorCount");
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getDatabase(app);
+
+            const sessionId =
+                sessionStorage.getItem("ats_visitor_session") ||
+                `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+            sessionStorage.setItem("ats_visitor_session", sessionId);
+
+            const presenceRef = ref(db, `live_visitors/${sessionId}`);
+            const connectedRef = ref(db, ".info/connected");
+            const allVisitorsRef = ref(db, "live_visitors");
+
+            onValue(connectedRef, (snap) => {
+                if (snap.val() !== true) return;
+                onDisconnect(presenceRef).remove().then(() => {
+                    set(presenceRef, {
+                        path: window.location.pathname || "/",
+                        joinedAt: serverTimestamp()
+                    });
+                });
+            });
+
+            onValue(allVisitorsRef, (snap) => {
+                const data = snap.val();
+                const count = data ? Object.keys(data).length : 0;
+                if (countEl) countEl.textContent = String(Math.max(1, count));
+            });
+        } catch (err) {
+            console.warn("Live visitor counter unavailable:", err);
+        }
+    </script>
 </body>
 </html>
