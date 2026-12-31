@@ -301,6 +301,23 @@ ul {
     justify-self: center;
 }
 
+.created-ticket-notice {
+    color: #dbeafe;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.created-ticket-notice a {
+    color: #93c5fd;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.created-ticket-notice[hidden] {
+    display: none;
+}
+
 @keyframes orderSlide {
     0% { left: -100%; }
     40% { left: 10%; }
@@ -461,12 +478,13 @@ html[data-theme="dark"] .theme-icon-moon {
 
 .nav {
     display: flex;
-    gap: 2.5rem;
+    gap: clamp(0.65rem, 1.3vw, 1.5rem);
 }
 
 .nav-link {
+    white-space: nowrap;
     font-weight: 500;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--gray);
     transition: transform var(--transition), color var(--transition), text-shadow var(--transition);
     position: relative;
@@ -1733,6 +1751,115 @@ html[data-theme="dark"] .theme-icon-moon {
 }
 
 /* ============================================
+   CUSTOMER REPAIR TRACKING
+   ============================================ */
+
+.track-repair {
+    padding: 100px 0;
+    background: var(--white);
+}
+
+.track-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.25rem;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 2rem;
+    border: 1px solid var(--gray-lighter);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.track-form .form-group {
+    min-width: 0;
+}
+
+.track-form > button,
+.track-feedback,
+.track-result {
+    grid-column: 1 / -1;
+}
+
+.track-form > button {
+    justify-self: start;
+}
+
+.track-feedback {
+    margin: 0;
+    color: var(--error);
+    font-size: 0.95rem;
+}
+
+.track-feedback[hidden],
+.track-result[hidden] {
+    display: none;
+}
+
+.track-result {
+    margin-top: 0.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--gray-lighter);
+    border-radius: var(--radius);
+    background: var(--bg);
+}
+
+.track-result h3 {
+    margin-bottom: 1rem;
+    color: var(--dark);
+    font-size: 1.2rem;
+}
+
+.track-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin: 0;
+}
+
+.track-details > div {
+    min-width: 0;
+    padding: 0.7rem 0.5rem;
+    border-bottom: 1px solid var(--gray-lighter);
+}
+
+.track-details dt {
+    margin-bottom: 0.2rem;
+    color: var(--gray);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.track-details dd {
+    margin: 0;
+    color: var(--dark);
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.track-status {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(0, 102, 255, 0.12);
+    color: var(--primary-dark);
+    font-weight: 700;
+}
+
+.track-status[data-status="In Progress"] {
+    background: rgba(245, 158, 11, 0.16);
+    color: #b45309;
+}
+
+.track-status[data-status="Ready"],
+.track-status[data-status="Completed"] {
+    background: rgba(16, 185, 129, 0.16);
+    color: #047857;
+}
+
+/* ============================================
    FOOTER
    ============================================ */
 
@@ -2320,6 +2447,35 @@ body.video-ad-open {
     }
 }
 
+@media (max-width: 900px) {
+    .nav {
+        display: none;
+        position: absolute;
+        top: 70px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        background: var(--white);
+        padding: 1.5rem 0;
+        box-shadow: var(--shadow-md);
+        z-index: 999;
+        text-align: center;
+        gap: 0;
+    }
+
+    .nav.active {
+        display: flex;
+    }
+
+    .nav-link {
+        padding: 0.75rem 0;
+    }
+
+    .menu-toggle {
+        display: flex;
+    }
+}
+
 @keyframes drift {
     0% { transform: translate3d(0, 0, 0) scale(1); }
     100% { transform: translate3d(20px, -20px, 0) scale(1.06); }
@@ -2416,6 +2572,15 @@ body.video-ad-open {
 
     .contact-content {
         gap: 2rem;
+    }
+
+    .track-form {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 1.5rem;
+    }
+
+    .track-details {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .contact-form {
@@ -2520,6 +2685,33 @@ html[data-theme="dark"] .hero-card {
 html[data-theme="dark"] .services,
 html[data-theme="dark"] .contact {
     background: #0f172a;
+}
+
+html[data-theme="dark"] .track-repair {
+    background: #0f172a;
+}
+
+html[data-theme="dark"] .track-form {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .track-result {
+    background: #0f172a;
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .track-status {
+    color: #bfdbfe;
+}
+
+html[data-theme="dark"] .track-status[data-status="In Progress"] {
+    color: #fde68a;
+}
+
+html[data-theme="dark"] .track-status[data-status="Ready"],
+html[data-theme="dark"] .track-status[data-status="Completed"] {
+    color: #a7f3d0;
 }
 
 html[data-theme="dark"] .service-card,
@@ -2678,6 +2870,11 @@ strong,
     transition: background 0.3s ease, color 0.3s ease, border-color var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
+.track-form,
+.track-result {
+    transition: background 0.3s ease, color 0.3s ease, border-color var(--transition), box-shadow var(--transition);
+}
+
 .form-group input,
 .form-group select,
 .form-group textarea {
@@ -2738,7 +2935,11 @@ strong,
 
 @media (max-width: 375px) {
     .header-content {
+        height: auto;
+        min-height: 70px;
         gap: 0.35rem;
+        padding-top: 0.35rem;
+        padding-bottom: 0.35rem;
     }
 
     .logo {

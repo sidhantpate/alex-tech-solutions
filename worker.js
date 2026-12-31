@@ -16,22 +16,180 @@ const fieldMaxLengths = {
   message: 5000,
   source: 200
 };
+const FIRESTORE_PROJECT_ID = "alex-tech-portal";
+const firestoreScope = "https://www.googleapis.com/auth/datastore";
+let firestoreAccessToken = "";
+let firestoreAccessTokenExpiresAt = 0;
 
 const jsonResponse = (body, status, origin) => {
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",
     "Vary": "Origin"
   });
-
   if (allowedOrigins.has(origin)) {
     headers.set("Access-Control-Allow-Origin", origin);
-    headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+    headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "Content-Type");
     headers.set("Access-Control-Max-Age", "86400");
   }
 
   return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 };
+
+  const base64UrlEncode = (value) => {
+    const bytes = typeof value === "string" ? new TextEncoder().encode(value) : new Uint8Array(value);
+    let binary = "";
+    bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  };
+  const pemToArrayBuffer = (pem) => {
+    const binary = atob(pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, ""));
+    return Uint8Array.from(binary, (character) => character.charCodeAt(0)).buffer;
+  };
+
+  const getFirestoreAccessToken = async (serviceAccountJson) => {
+    if (firestoreAccessToken && firestoreAccessTokenExpiresAt > Date.now() + 60_000) {
+      return firestoreAccessToken;
+    }
+    const serviceAccount = JSON.parse(serviceAccountJson);
+    if (!serviceAccount.client_email || !serviceAccount.private_key) {
+      throw new Error("Firestore service account credentials are incomplete.");
+    }
+    const now = Math.floor(Date.now() / 1000);
+    const unsignedToken = [
+      base64UrlEncode(JSON.stringify({ alg: "RS256", typ: "JWT" })),
+      base64UrlEncode(JSON.stringify({
+        iss: serviceAccount.client_email,
+        scope: firestoreScope,
+        aud: "https://oauth2.googleapis.com/token",
+        iat: now,
+        exp: now + 3600
+      }))
+    ].join(".");
+    const signingKey = await crypto.subtle.importKey(
+      "pkcs8",
+      pemToArrayBuffer(serviceAccount.private_key),
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+    const signature = await crypto.subtle.sign(
+      "RSASSA-PKCS1-v1_5",
+      signingKey,
+      new TextEncoder().encode(unsignedToken)
+    );
+    const assertion = `${unsignedToken}.${base64UrlEncode(signature)}`;
+    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        assertion
+      })
+    });
+    if (!tokenResponse.ok) {
+      throw new Error(`Firestore token request failed (${tokenResponse.status}).`);
+    }
+    const tokenData = await tokenResponse.json();
+    if (!tokenData.access_token) {
+      throw new Error("Firestore token response did not contain an access token.");
+    }
+    firestoreAccessToken = tokenData.access_token;
+    firestoreAccessTokenExpiresAt = Date.now() + Number(tokenData.expires_in || 3600) * 1000;
+    return firestoreAccessToken;
+  };
+
+  const firestoreValue = (value) => {
+    if (!value) return null;
+    if ("stringValue" in value) return value.stringValue;
+    if ("integerValue" in value) return Number(value.integerValue);
+    if ("doubleValue" in value) return Number(value.doubleValue);
+    if ("timestampValue" in value) return value.timestampValue;
+    return null;
+  };
+  const maskName = (name) => String(name || "Customer").trim().split(/\s+/).filter(Boolean)
+    .map((part) => `${Array.from(part)[0] || "*"}***`).join(" ") || "Customer";
+  const publicRepairStatus = (status) => {
+    const normalized = String(status || "").trim().toLowerCase();
+    if (["completed", "delivered"].includes(normalized)) return "Completed";
+    if (["ready", "ready/completed"].includes(normalized)) return "Ready";
+    if (["received", "pending", ""].includes(normalized)) return "Received";
+    return "In Progress";
+  };
+  const firestoreDate = (value) => {
+    const date = value ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : "";
+  };
+  const publicRepair = (document) => {
+    const fields = document.fields || {};
+    const cost = Number(firestoreValue(fields.repairCost) || 0);
+    const updatedAt = firestoreValue(fields.updatedAt) || document.updateTime ||
+      firestoreValue(fields.completedAt) || firestoreValue(fields.createdAt);
+    const condition = firestoreValue(fields.condition);
+    const paymentStatus = firestoreValue(fields.paymentStatus);
+    return {
+      ticketId: firestoreValue(fields.ticketId) || document.name.split("/").pop(),
+      maskedName: maskName(firestoreValue(fields.customerName)),
+      laptopModel: String(firestoreValue(fields.laptopModel) || "Not specified").slice(0, 100),
+      issue: String(firestoreValue(fields.issue) || "Not specified").slice(0, 1000),
+      condition: ["Working", "Not Working"].includes(condition) ? condition : "Not specified",
+      status: publicRepairStatus(firestoreValue(fields.status)),
+      repairCost: Number.isFinite(cost) && cost >= 0 ? cost : 0,
+      paymentStatus: paymentStatus === "Paid" ? "Paid" : "Unpaid",
+      lastUpdated: firestoreDate(updatedAt)
+    };
+  };
+  const findRepairByTicket = async (ticketId, accessToken) => {
+    const root = `https://firestore.googleapis.com/v1/projects/${FIRESTORE_PROJECT_ID}/databases/(default)/documents`;
+    const headers = { Authorization: `Bearer ${accessToken}` };
+    const documentResponse = await fetch(`${root}/repairs/${encodeURIComponent(ticketId)}`, { headers });
+    if (documentResponse.ok) return documentResponse.json();
+    if (documentResponse.status !== 404) throw new Error(`Firestore document lookup failed (${documentResponse.status}).`);
+
+    const queryResponse = await fetch(`${root}:runQuery`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: "repairs" }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: "ticketId" },
+              op: "EQUAL",
+              value: { stringValue: ticketId }
+            }
+          },
+          limit: 1
+        }
+      })
+    });
+    if (!queryResponse.ok) throw new Error(`Firestore ticket lookup failed (${queryResponse.status}).`);
+    const rows = await queryResponse.json();
+    return rows.find((row) => row.document)?.document || null;
+  };
+  const trackRepair = async (url, env, origin) => {
+    const email = (url.searchParams.get("email") || "").trim().toLowerCase();
+    const ticketId = (url.searchParams.get("ticketId") || "").trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
+        !ticketId || ticketId.length > 150) {
+      return jsonResponse({ error: "Enter a valid Gmail address and ticket ID." }, 400, origin);
+    }
+    if (!env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+      console.error("Repair tracking is unavailable: FIREBASE_SERVICE_ACCOUNT_JSON is not configured.");
+      return jsonResponse({ error: "Repair tracking is temporarily unavailable." }, 503, origin);
+    }
+    try {
+      const accessToken = await getFirestoreAccessToken(env.FIREBASE_SERVICE_ACCOUNT_JSON);
+      const document = await findRepairByTicket(ticketId, accessToken);
+      if (!document || String(firestoreValue(document.fields?.email) || "").trim().toLowerCase() !== email) {
+        return jsonResponse({ error: "No repair matched that Gmail address and ticket ID." }, 404, origin);
+      }
+      return jsonResponse({ repair: publicRepair(document) }, 200, origin);
+    } catch (error) {
+      console.error("Repair status lookup failed.", error);
+      return jsonResponse({ error: "Unable to look up this repair right now. Please try again later." }, 502, origin);
+    }
+  };
 
 const isNonEmptyString = (value) => typeof value === "string" && value.trim().length > 0;
 const escapeHtml = (value) => value.replace(/[&<>"']/g, (character) => ({
@@ -235,6 +393,16 @@ export default {
       }
 
       return jsonResponse(null, 204, origin);
+    }
+
+    const url = new URL(request.url);
+    if (url.pathname === "/api/track") {
+      if (request.method !== "GET") return jsonResponse({ error: "Method not allowed." }, 405, origin);
+      return trackRepair(url, env, origin);
+    }
+
+    if (url.pathname !== "/api/contact") {
+      return jsonResponse({ error: "Not found." }, 404, origin);
     }
 
     if (request.method !== "POST") {

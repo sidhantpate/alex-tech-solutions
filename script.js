@@ -220,7 +220,7 @@ if (menuToggle && nav) {
       link.classList.add('clicked');
       window.setTimeout(() => link.classList.remove('clicked'), 300);
 
-      if (window.innerWidth <= 640) {
+      if (window.innerWidth <= 900) {
         nav.classList.remove('active');
         menuToggle.classList.remove('active');
         menuToggle.setAttribute('aria-expanded', 'false');
@@ -229,7 +229,7 @@ if (menuToggle && nav) {
   });
 
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 640) {
+    if (window.innerWidth > 900) {
       nav.classList.remove('active');
       menuToggle.classList.remove('active');
       menuToggle.setAttribute('aria-expanded', 'false');
@@ -520,8 +520,96 @@ if (contactForm) {
   });
 }
 
+const trackRepairForm = document.getElementById('trackRepairForm');
+if (trackRepairForm) {
+  const trackSubmit = document.getElementById('trackSubmit');
+  const trackFeedback = document.getElementById('trackFeedback');
+  const trackResult = document.getElementById('trackResult');
+  const trackEmail = document.getElementById('trackEmail');
+  const trackTicketId = document.getElementById('trackTicketId');
+  const formatNPR = (value) => {
+    const amount = Number(value);
+    return `NPR ${Number.isFinite(amount) ? amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0.00'}`;
+  };
+
+  trackRepairForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!trackRepairForm.reportValidity()) return;
+
+    trackResult.hidden = true;
+    trackFeedback.hidden = true;
+    trackFeedback.textContent = '';
+    trackSubmit.disabled = true;
+    trackSubmit.textContent = 'Checking...';
+    trackSubmit.setAttribute('aria-busy', 'true');
+
+    try {
+      const params = new URLSearchParams({
+        email: trackEmail.value.trim().toLowerCase(),
+        ticketId: trackTicketId.value.trim()
+      });
+      const response = await fetch(`/api/track?${params}`, {
+        headers: { Accept: 'application/json' }
+      });
+      const data = await response.json().catch(() => null);
+      if (response.status === 404) {
+        trackFeedback.textContent = 'No repair matched that Gmail address and Ticket ID. Check both and try again.';
+        trackFeedback.hidden = false;
+        return;
+      }
+      if (!response.ok || !data?.repair) {
+        throw new Error('Repair status could not be loaded.');
+      }
+
+      const repair = data.repair;
+      const values = {
+        ticketId: repair.ticketId,
+        maskedName: repair.maskedName,
+        laptopModel: repair.laptopModel,
+        issue: repair.issue,
+        condition: repair.condition,
+        status: repair.status,
+        repairCost: formatNPR(repair.repairCost),
+        paymentStatus: repair.paymentStatus,
+        lastUpdated: repair.lastUpdated || 'Not available'
+      };
+      trackResult.querySelectorAll('[data-track-field]').forEach((field) => {
+        const key = field.dataset.trackField;
+        field.textContent = values[key] ?? 'Not available';
+        if (key === 'status') field.dataset.status = values.status;
+      });
+      trackResult.hidden = false;
+    } catch (error) {
+      console.error('Repair tracking request failed.', error);
+      trackFeedback.textContent = 'Unable to load repair status right now. Please try again later.';
+      trackFeedback.hidden = false;
+    } finally {
+      trackSubmit.disabled = false;
+      trackSubmit.textContent = 'Track Status';
+      trackSubmit.removeAttribute('aria-busy');
+    }
+  });
+}
+
 const orderConfirmOverlay = document.getElementById('orderConfirmOverlay');
 const orderConfirmClose = document.getElementById('orderConfirmClose');
+const createdTicketNotice = document.getElementById('createdTicketNotice');
+
+window.addEventListener('repair-ticket-created', (event) => {
+  const ticketId = event.detail?.ticketId;
+  if (!createdTicketNotice || typeof ticketId !== 'string' || !ticketId) return;
+  createdTicketNotice.replaceChildren(
+    document.createTextNode(`Your Ticket ID is ${ticketId}. Save it to track your repair. `)
+  );
+  const link = document.createElement('a');
+  link.href = '#track-repair';
+  link.textContent = 'Track repair status';
+  createdTicketNotice.appendChild(link);
+  createdTicketNotice.hidden = false;
+  if (orderConfirmOverlay?.classList.contains('order-hidden')) {
+    showToast(`Repair Ticket ID: ${ticketId}`);
+  }
+});
 
 const hideOrderConfirm = () => {
   if (!orderConfirmOverlay) return;

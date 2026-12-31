@@ -7,14 +7,14 @@
 
   // Change these to match your form's real id / name attributes
   const FORM = "#contactForm";
-const FIELDS = {
-  customerName: '[name="name"], #name',
-  email:        '[name="email"], #email',
-  mobile:       '[name="phone"], #phone',
-  laptopModel:  '#model, [name="model"], [name="laptopModel"]',
-  service:      '[name="service"], #service',
-  details:      '[name="message"], #message'
-};
+  const FIELDS = {
+    customerName: '[name="name"], #name',
+    email:        '[name="email"], #email',
+    mobile:       '[name="phone"], #phone',
+    laptopModel:  '#model, [name="model"], [name="laptopModel"]',
+    service:      '[name="service"], #service',
+    details:      '[name="message"], #message'
+  };
   const LIMITS = { customerName: 80, email: 120, mobile: 20, laptopModel: 100 };
   let last = "";
 
@@ -60,6 +60,7 @@ const FIELDS = {
         }] })
       });
       if (!res.ok) throw new Error(await res.text());
+      window.dispatchEvent(new CustomEvent("repair-ticket-created", { detail: { ticketId: id } }));
     } catch (err) {
       last = "";
       console.error("Booking not saved to Firestore:", err);

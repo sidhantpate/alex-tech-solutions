@@ -60,6 +60,7 @@
                 <a href="#gallery" class="nav-link">Gallery</a>
                 <a href="#why-us" class="nav-link">Why Us</a>
                 <a href="#contact" class="nav-link">Contact</a>
+                <a href="#track-repair" class="nav-link" aria-label="Track repair">Track</a>
             </nav>
             <div class="header-actions">
                 <a href="#contact" class="btn btn-primary header-cta">Book Repair</a>
@@ -265,6 +266,42 @@
         </div>
     </section>
 
+    <!-- Customer Repair Tracking -->
+    <section id="track-repair" class="track-repair">
+        <div class="container">
+            <div class="section-header">
+                <h2>Track Your Repair</h2>
+                <p>Enter the Gmail address used for your booking and your Ticket ID.</p>
+            </div>
+            <form id="trackRepairForm" class="track-form" novalidate>
+                <div class="form-group">
+                    <label for="trackEmail">Gmail</label>
+                    <input type="email" id="trackEmail" name="email" autocomplete="email" maxlength="254" required>
+                </div>
+                <div class="form-group">
+                    <label for="trackTicketId">Ticket ID</label>
+                    <input type="text" id="trackTicketId" name="ticketId" autocomplete="off" maxlength="150" placeholder="e.g., Firestore ID or TKT-001" required>
+                </div>
+                <button id="trackSubmit" type="submit" class="btn btn-primary">Track Status</button>
+                <p id="trackFeedback" class="track-feedback" role="status" aria-live="polite" hidden></p>
+                <article id="trackResult" class="track-result" aria-live="polite" hidden>
+                    <h3>Repair status</h3>
+                    <dl class="track-details">
+                        <div><dt>Ticket ID</dt><dd data-track-field="ticketId"></dd></div>
+                        <div><dt>Customer</dt><dd data-track-field="maskedName"></dd></div>
+                        <div><dt>Laptop Model</dt><dd data-track-field="laptopModel"></dd></div>
+                        <div><dt>Service / Issue</dt><dd data-track-field="issue"></dd></div>
+                        <div><dt>Condition</dt><dd data-track-field="condition"></dd></div>
+                        <div><dt>Status</dt><dd><span class="track-status" data-track-field="status"></span></dd></div>
+                        <div><dt>Repair Cost</dt><dd data-track-field="repairCost"></dd></div>
+                        <div><dt>Payment Status</dt><dd data-track-field="paymentStatus"></dd></div>
+                        <div><dt>Last Updated</dt><dd data-track-field="lastUpdated"></dd></div>
+                    </dl>
+                </article>
+            </form>
+        </div>
+    </section>
+
     <!-- Contact Section -->
     <section id="contact" class="contact">
         <div class="container">
@@ -396,6 +433,7 @@
                 <a href="#about">About</a>
                 <a href="#gallery">Gallery</a>
                 <a href="#contact">Contact</a>
+                <a href="#track-repair">Track Repair</a>
                 <a href="https://admin.alextechsolution.com.np/" target="_blank" rel="noopener noreferrer">Admin Login</a>
                     <button type="button" class="pwa-install-button" id="installAppFooterButton" hidden>Download App</button>
             </div>
@@ -473,6 +511,7 @@
                 <span class="default">Sending your message...</span>
                 <span class="success"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5.2L4.5 8.7 11 1.2"></path></svg> Message sent successfully</span>
             </div>
+          <p id="createdTicketNotice" class="created-ticket-notice" hidden></p>
           <button type="button" class="btn btn-secondary order-close" id="orderConfirmClose">Got it</button>
         </div>
     </div>

@@ -33,3 +33,14 @@
 ├── sitemap.xml          # SEO म्यापिङ
 ├── robot.txt            # वेब क्रोलर निर्देशिका
 └── images/              # तस्बिरहरू (laptop1, qr, etc.)
+```
+
+## Repair tracking deployment
+
+The public repair lookup is served by `GET /api/track` in `worker.js`. It reads Firestore only through the Worker; the Firestore rules remain staff-only for reads. Configure a Google service account for project `alex-tech-portal` with the read-only **Cloud Datastore Viewer** role, then add its JSON credentials to the Cloudflare Worker as the `FIREBASE_SERVICE_ACCOUNT_JSON` secret:
+
+```sh
+wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON
+```
+
+Do not commit the service-account JSON or grant this account write access. Ticket lookup accepts the Firestore document ID or the portal's `ticketId` value and also requires the booking Gmail address.
