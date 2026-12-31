@@ -873,6 +873,18 @@ html[data-theme="dark"] .theme-icon-moon {
     will-change: transform;
 }
 
+.hero-card-bottom {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.45rem;
+}
+
+.verified-badge {
+   width: 1.25rem;
+   height: 1.25rem;
+   flex: 0 0 1.25rem;
+}
+
 .hero-visual:hover .hero-card {
     transform: translateY(-6px) translateZ(18px) scale(1.01);
 }
