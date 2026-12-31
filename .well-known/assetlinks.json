@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "np.com.alextechsolution.twa",
+        "sha256_cert_fingerprints": ["5F:EA:24:14:49:B1:92:EF:E8:C2:0E:5D:AB:80:2D:2C:A0:EF:FC:70:61:B9:67:C5:18:88:1A:3E:13:4B:30:61"]
+      }
+    }]
