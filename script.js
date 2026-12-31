@@ -375,6 +375,7 @@ if (contactForm) {
       ['Full name', document.getElementById('name').value.trim()],
       ['Email', document.getElementById('email').value.trim()],
       ['Mobile', document.getElementById('phone').value.trim() || 'Not provided'],
+      ['Laptop model', document.getElementById('model').value.trim() || 'Not provided'],
       ['Service needs', service.value ? service.options[service.selectedIndex].textContent : 'Not specified'],
       ['Review notes', document.getElementById('message').value.trim()]
     ];

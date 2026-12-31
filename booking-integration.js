@@ -11,7 +11,7 @@ const FIELDS = {
   customerName: '[name="name"], #name',
   email:        '[name="email"], #email',
   mobile:       '[name="phone"], #phone',
-  laptopModel:  '[name="model"], [name="laptopModel"]',
+  laptopModel:  '#model, [name="model"], [name="laptopModel"]',
   service:      '[name="service"], #service',
   details:      '[name="message"], #message'
 };
